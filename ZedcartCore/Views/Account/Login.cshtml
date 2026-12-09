@@ -1,0 +1,154 @@
+﻿
+@model ZedcartCore.Models.LoginViewModel
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="container mt-5 mb-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-5">
+
+            <div class="card shadow border-0">
+
+                <div class="card-body p-4">
+
+                    <h2 class="text-center mb-2"
+                        style="color:#0b3d91;">
+                        ZEDCART
+                    </h2>
+
+                    <h4 class="text-center mb-4">
+                        Login to your account
+                    </h4>
+
+                    <!-- Success Message -->
+
+                    @if (TempData["SuccessMessage"] is string message)
+                    {
+                        <div class="alert alert-success"
+                             role="alert">
+
+                            @message
+
+                        </div>
+                    }
+
+                    <!-- Error Message -->
+
+                    @if (TempData["ErrorMessage"] is string errorMessage)
+                    {
+                        <div class="alert alert-danger"
+                             role="alert">
+
+                            @errorMessage
+
+                        </div>
+                    }
+
+                    <form asp-controller="Account"
+                          asp-action="Login"
+                          method="post">
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger mb-3">
+                        </div>
+
+                        <!-- Email -->
+
+                        <div class="mb-3">
+
+                            <label asp-for="Email"
+                                   class="form-label">
+                                Email Address
+                            </label>
+
+                            <input asp-for="Email"
+                                   class="form-control"
+                                   placeholder="Enter your email"
+                                   autocomplete="username" />
+
+                            <span asp-validation-for="Email"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <!-- Password -->
+
+                        <div class="mb-3">
+
+                            <label asp-for="Password"
+                                   class="form-label">
+                                Password
+                            </label>
+
+                            <input asp-for="Password"
+                                   type="password"
+                                   class="form-control"
+                                   placeholder="Enter your password"
+                                   autocomplete="current-password" />
+
+                            <span asp-validation-for="Password"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <!-- Remember Me -->
+
+                        <div class="form-check mb-3">
+
+                            <input asp-for="RememberMe"
+                                   class="form-check-input" />
+
+                            <label asp-for="RememberMe"
+                                   class="form-check-label">
+                                Remember Me
+                            </label>
+
+                        </div>
+
+                        <!-- Login Button -->
+
+                        <button type="submit"
+                                class="btn w-100 text-white"
+                                style="background-color:#0b3d91;">
+
+                            Login
+
+                        </button>
+
+                    </form>
+
+                    <!-- Register Link -->
+
+                    <div class="text-center mt-4">
+
+                        Don't have an account?
+
+                        <a asp-controller="Account"
+                           asp-action="Register"
+                           class="fw-bold">
+
+                            Register
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

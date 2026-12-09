@@ -1,0 +1,561 @@
+﻿@model ZedcartCore.Models.VerifyOtpViewModel
+
+@{
+    ViewData["Title"] = "Verify Your Email";
+
+    int resendSeconds =
+        ViewBag.ResendRemainingSeconds is int seconds
+            ? Math.Clamp(seconds, 0, 60)
+            : 0;
+}
+
+<style>
+
+    .otp-wrapper {
+        max-width: 480px;
+        margin: 40px auto;
+    }
+
+    .otp-card {
+        background: #ffffff;
+        border-radius: 18px;
+        padding: 30px;
+        box-shadow: 0 5px 25px rgba(0, 0, 0, 0.10);
+    }
+
+    .otp-brand {
+        color: #0b3d91;
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: 2px;
+    }
+
+    .otp-icon {
+        width: 75px;
+        height: 75px;
+        margin: 20px auto;
+        border-radius: 50%;
+        background: #eaf2ff;
+        color: #0b3d91;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 36px;
+    }
+
+    .otp-heading {
+        color: #0b3d91;
+        font-weight: 700;
+    }
+
+    .otp-input {
+        height: 65px;
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: 12px;
+        text-align: center;
+        padding-left: 22px;
+        border: 2px solid #dce3ed;
+        border-radius: 10px;
+        color: #0b3d91;
+    }
+
+    .otp-input:focus {
+        border-color: #0b3d91;
+        box-shadow: 0 0 0 3px rgba(11, 61, 145, 0.10);
+    }
+
+    .verify-btn {
+        background: #0b3d91;
+        color: #ffffff;
+        font-weight: 600;
+        padding: 13px;
+        border-radius: 10px;
+        border: none;
+    }
+
+    .verify-btn:hover {
+        background: #082d6b;
+        color: #ffffff;
+    }
+
+    .resend-btn {
+        border: 1px solid #0b3d91;
+        color: #0b3d91;
+        font-weight: 600;
+        padding: 10px;
+        border-radius: 10px;
+    }
+
+    .resend-btn:hover:not(:disabled) {
+        background: #0b3d91;
+        color: #ffffff;
+    }
+
+    .resend-btn:disabled {
+        background: #e9ecef;
+        color: #6c757d;
+        border-color: #ced4da;
+        cursor: not-allowed;
+        opacity: 1;
+    }
+
+    .otp-info {
+        background: #f4f7fc;
+        border-radius: 10px;
+        padding: 15px;
+        font-size: 13px;
+        color: #6c757d;
+    }
+
+    .timer-track {
+        height: 5px;
+        background: #e9ecef;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-top: 12px;
+    }
+
+    .timer-progress {
+        height: 100%;
+        background: #0b3d91;
+        width: 0%;
+        transition: width 0.3s ease;
+    }
+
+    .timer-message {
+        font-size: 13px;
+        color: #6c757d;
+        margin-top: 10px;
+    }
+
+    @@media (max-width: 576px) {
+
+        .otp-wrapper {
+            margin: 20px auto;
+        }
+
+        .otp-card {
+            padding: 20px;
+        }
+
+        .otp-input {
+            font-size: 25px;
+            letter-spacing: 8px;
+        }
+    }
+
+</style>
+
+<div class="container">
+
+    <div class="otp-wrapper">
+
+        <div class="otp-card">
+
+            <div class="text-center">
+
+                <div class="otp-brand">
+                    ZEDCART
+                </div>
+
+                <div class="otp-icon">
+                    &#128274;
+                </div>
+
+                <h3 class="otp-heading">
+                    Verify Your Email
+                </h3>
+
+                <p class="text-muted mb-4">
+                    Enter the 6-digit verification code
+                    sent to your email address.
+                </p>
+
+            </div>
+
+            <!-- Success Message -->
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success"
+                     role="alert">
+
+                    @TempData["SuccessMessage"]
+
+                </div>
+            }
+
+            <!-- Error Message -->
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger"
+                     role="alert">
+
+                    @TempData["ErrorMessage"]
+
+                </div>
+            }
+
+            <!-- OTP Verification Form -->
+
+            <form asp-controller="Account"
+                  asp-action="VerifyOtp"
+                  method="post"
+                  autocomplete="off">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3">
+                </div>
+
+                <!-- Customer Email -->
+
+                <div class="mb-3">
+
+                    <label asp-for="Email"
+                           class="form-label fw-semibold">
+                    </label>
+
+                    <input asp-for="Email"
+                           class="form-control bg-light"
+                           readonly />
+
+                    <span asp-validation-for="Email"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+                <!-- OTP Input Box -->
+
+                <div class="mb-3">
+
+                    <label asp-for="Otp"
+                           class="form-label fw-semibold">
+                    </label>
+
+                    <input asp-for="Otp"
+                           type="text"
+                           class="form-control otp-input"
+                           maxlength="6"
+                           minlength="6"
+                           inputmode="numeric"
+                           autocomplete="one-time-code"
+                           placeholder="000000"
+                           pattern="[0-9]{6}"
+                           required
+                           autofocus />
+
+                    <span asp-validation-for="Otp"
+                          class="text-danger d-block mt-2">
+                    </span>
+
+                </div>
+
+                <!-- Verify OTP Button -->
+
+                <button type="submit"
+                        class="btn verify-btn w-100">
+
+                    Verify OTP
+
+                </button>
+
+            </form>
+
+            <hr class="my-4" />
+
+            <!-- Resend OTP Section -->
+
+            <div class="text-center">
+
+                <p class="text-muted mb-2">
+
+                    Didn't receive the verification code?
+
+                </p>
+
+                <form asp-controller="Account"
+                      asp-action="ResendOtp"
+                      method="post"
+                      id="resendForm">
+
+                    <button type="submit"
+                            id="resendButton"
+                            class="btn resend-btn w-100"
+                            data-seconds="@resendSeconds"
+                            disabled="@(resendSeconds > 0)">
+
+                        @(resendSeconds > 0
+                            ? $"Resend OTP in {resendSeconds}s"
+                            : "Resend OTP")
+
+                    </button>
+
+                </form>
+
+                <!-- Countdown Progress Bar -->
+
+                <div class="timer-track"
+                     id="timerTrack">
+
+                    <div class="timer-progress"
+                         id="timerProgress">
+                    </div>
+
+                </div>
+
+                <!-- Countdown Message -->
+
+                <div class="timer-message"
+                     id="timerMessage">
+                </div>
+
+                <noscript>
+                    <p class="text-muted mt-2">
+                        Refresh this page after 60 seconds
+                        to request another OTP.
+                    </p>
+                </noscript>
+
+            </div>
+
+            <!-- OTP Security Information -->
+
+            <div class="otp-info mt-4">
+
+                <div class="mb-2">
+                    &#128337; OTP expires in 5 minutes.
+                </div>
+
+                <div class="mb-2">
+                    &#128260; Wait 60 seconds before resending.
+                </div>
+
+                <div class="mb-2">
+                    &#128737; Maximum 5 incorrect attempts per OTP.
+                </div>
+
+                <div class="mb-2">
+                    &#128231; Maximum 5 OTP requests per hour.
+                </div>
+
+                <div>
+                    &#128274; Never share your OTP with anyone.
+                </div>
+
+            </div>
+
+            <!-- Back to Login -->
+
+            <div class="text-center mt-4">
+
+                <a asp-controller="Account"
+                   asp-action="Login"
+                   class="text-decoration-none">
+
+                    &larr; Back to Login
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        // ========================================
+        // OTP INPUT VALIDATION
+        // ========================================
+
+        const otpInput =
+            document.getElementById("Otp");
+
+        if (otpInput) {
+
+            otpInput.addEventListener(
+                "input",
+                function () {
+
+                    this.value = this.value
+                        .replace(/[^0-9]/g, "")
+                        .slice(0, 6);
+
+                });
+
+        }
+
+        // ========================================
+        // RESEND OTP COUNTDOWN
+        // ========================================
+
+        const resendButton =
+            document.getElementById("resendButton");
+
+        const resendForm =
+            document.getElementById("resendForm");
+
+        const timerProgress =
+            document.getElementById("timerProgress");
+
+        const timerMessage =
+            document.getElementById("timerMessage");
+
+        const timerTrack =
+            document.getElementById("timerTrack");
+
+        const initialSeconds = Math.min(
+            60,
+            Math.max(
+                0,
+                Number(resendButton.dataset.seconds) || 0
+            )
+        );
+
+        const endTime =
+            Date.now() + initialSeconds * 1000;
+
+        let timerId = null;
+
+        let isSubmitting = false;
+
+        // ========================================
+        // UPDATE COUNTDOWN FUNCTION
+        // ========================================
+
+        function updateCountdown() {
+
+            if (isSubmitting) {
+                return;
+            }
+
+            const remainingSeconds = Math.max(
+                0,
+                Math.ceil(
+                    (endTime - Date.now()) / 1000
+                )
+            );
+
+            if (remainingSeconds > 0) {
+
+                resendButton.disabled = true;
+
+                resendButton.textContent =
+                    `Resend OTP in ${remainingSeconds}s`;
+
+                timerMessage.textContent =
+                    "Please wait before requesting another OTP.";
+
+                timerTrack.style.display = "block";
+
+                timerProgress.style.width =
+                    `${(remainingSeconds / 60) * 100}%`;
+
+            }
+            else {
+
+                resendButton.disabled = false;
+
+                resendButton.textContent =
+                    "Resend OTP";
+
+                timerMessage.textContent =
+                    "Cooldown completed. You can request another OTP.";
+
+                timerProgress.style.width = "0%";
+
+                timerTrack.style.display = "none";
+
+                if (timerId !== null) {
+
+                    clearInterval(timerId);
+
+                    timerId = null;
+
+                }
+
+            }
+
+        }
+
+        // ========================================
+        // START COUNTDOWN
+        // ========================================
+
+        updateCountdown();
+
+        if (initialSeconds > 0) {
+
+            timerId = setInterval(
+                updateCountdown,
+                250
+            );
+
+        }
+
+        // ========================================
+        // PREVENT MULTIPLE RESEND SUBMISSIONS
+        // ========================================
+
+        resendForm.addEventListener(
+            "submit",
+            function (event) {
+
+                if (resendButton.disabled ||
+                    isSubmitting) {
+
+                    event.preventDefault();
+
+                    return;
+
+                }
+
+                isSubmitting = true;
+
+                resendButton.disabled = true;
+
+                resendButton.textContent =
+                    "Sending OTP...";
+
+                timerMessage.textContent =
+                    "Please wait...";
+
+                if (timerId !== null) {
+
+                    clearInterval(timerId);
+
+                    timerId = null;
+
+                }
+
+            });
+
+        // Refresh stale countdown when browser
+        // restores the page from its back cache.
+
+        window.addEventListener(
+            "pageshow",
+            function (event) {
+
+                if (event.persisted) {
+
+                    window.location.replace(
+                        '@Url.Action("VerifyOtp", "Account")'
+                    );
+
+                }
+
+            });
+
+    </script>
+
+}

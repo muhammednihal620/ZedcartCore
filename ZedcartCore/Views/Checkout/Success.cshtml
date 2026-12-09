@@ -1,0 +1,351 @@
+﻿
+@model ZedcartCore.Models.Order
+
+@{
+    ViewData["Title"] = "Order Confirmation";
+}
+
+<style>
+
+    .success-container {
+        max-width: 800px;
+        margin: 40px auto;
+    }
+
+    .success-card {
+        background: white;
+        border: 1px solid #e5e5e5;
+        border-radius: 15px;
+        padding: 30px;
+    }
+
+    .success-icon {
+        width: 90px;
+        height: 90px;
+        background: #198754;
+        color: white;
+        border-radius: 50%;
+        font-size: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+    }
+
+    .success-heading {
+        color: #198754;
+        font-weight: 700;
+    }
+
+    .order-heading {
+        color: #0b3d91;
+        font-weight: 600;
+    }
+
+    .order-image {
+        width: 70px;
+        height: 70px;
+        object-fit: contain;
+        border: 1px solid #eeeeee;
+        border-radius: 8px;
+    }
+
+    .order-no-image {
+        width: 70px;
+        height: 70px;
+        background: #f5f5f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        font-size: 12px;
+    }
+
+    .success-total {
+        font-size: 26px;
+        font-weight: bold;
+        color: #0b3d91;
+    }
+
+    .shopping-btn {
+        background: #0b3d91;
+        color: white;
+        font-weight: bold;
+        padding: 12px;
+    }
+
+    .shopping-btn:hover {
+        background: #082d6b;
+        color: white;
+    }
+
+</style>
+
+<div class="container success-container">
+
+    <div class="success-card shadow-sm">
+
+        <!-- Success Message -->
+
+        <div class="text-center mb-4">
+
+            <div class="success-icon">
+                ✓
+            </div>
+
+            <h2 class="success-heading">
+
+                Order Placed Successfully!
+
+            </h2>
+
+            <p class="text-muted">
+
+                Thank you for shopping with ZEDCART.
+
+            </p>
+
+            <h4 class="order-heading">
+
+                Order #@Model.OrderId
+
+            </h4>
+
+        </div>
+
+        <hr />
+
+        <!-- Order Details -->
+
+        <h5 class="order-heading mb-3">
+
+            Order Details
+
+        </h5>
+
+        <div class="d-flex justify-content-between mb-3">
+
+            <span>Order Date</span>
+
+            <span>
+                @Model.OrderDate.AddHours(5.5).ToString("dd MMM yyyy, hh:mm tt") IST
+            </span>
+
+        </div>
+
+        <div class="d-flex justify-content-between mb-3">
+
+            <span>Order Status</span>
+
+            <span class="badge bg-primary">
+
+                @Model.OrderStatus
+
+            </span>
+
+        </div>
+
+        <div class="d-flex justify-content-between mb-3">
+
+            <span>Payment Method</span>
+
+            <span>
+
+                @(Model.PaymentMethod == "COD"
+                    ? "Cash on Delivery"
+                    : Model.PaymentMethod)
+
+            </span>
+
+        </div>
+
+        <div class="d-flex justify-content-between mb-3">
+
+            <span>Payment Status</span>
+
+            <span class="badge bg-secondary">
+
+                @Model.PaymentStatus
+
+            </span>
+
+        </div>
+
+        <hr />
+
+        <!-- Ordered Products -->
+
+        <h5 class="order-heading mb-4">
+
+            Ordered Products
+
+        </h5>
+
+        @foreach (var item in Model.OrderItems)
+        {
+            <div class="d-flex align-items-center gap-3 mb-3">
+
+                @if (!string.IsNullOrEmpty(item.ImageUrl))
+                {
+                    <img src="@item.ImageUrl"
+                         class="order-image"
+                         alt="@item.ProductName" />
+                }
+                else
+                {
+                    <div class="order-no-image">
+
+                        No Image
+
+                    </div>
+                }
+
+                <div class="flex-grow-1">
+
+                    <div class="fw-bold">
+
+                        @item.ProductName
+
+                    </div>
+
+                    <small class="text-muted">
+
+                        ₹@item.Price.ToString("N2")
+                        × @item.Quantity
+
+                    </small>
+
+                </div>
+
+                <div class="fw-bold">
+
+                    ₹@item.Subtotal.ToString("N2")
+
+                </div>
+
+            </div>
+
+            <hr />
+        }
+
+        <!-- Delivery Address -->
+
+        <h5 class="order-heading mb-3">
+
+            📍 Delivery Address
+
+        </h5>
+
+        <div class="bg-light rounded p-3 mb-4">
+
+            <div class="fw-bold mb-2">
+
+                @Model.FullName
+
+            </div>
+
+            <div>
+
+                @Model.HouseName
+
+            </div>
+
+            <div>
+
+                @Model.Street
+
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Landmark))
+            {
+                <div>
+
+                    Landmark: @Model.Landmark
+
+                </div>
+            }
+
+            <div>
+
+                @Model.City, @Model.District
+
+            </div>
+
+            <div>
+
+                @Model.State - @Model.Pincode
+
+            </div>
+
+            <div class="mt-2">
+
+                Mobile: @Model.PhoneNumber
+
+            </div>
+
+        </div>
+
+        <!-- Total Amount -->
+
+        <div class="d-flex justify-content-between mb-3">
+
+            <span>Total Items</span>
+
+            <span>
+
+                @Model.OrderItems.Sum(i => i.Quantity)
+
+            </span>
+
+        </div>
+
+        <div class="d-flex justify-content-between mb-3">
+
+            <span>Delivery Charge</span>
+
+            <span class="text-success fw-bold">
+
+                FREE
+
+            </span>
+
+        </div>
+
+        <hr />
+
+        <div class="d-flex justify-content-between
+                    align-items-center mb-4">
+
+            <span class="fw-bold">
+
+                Total Amount
+
+            </span>
+
+            <span class="success-total">
+
+                ₹@Model.TotalAmount.ToString("N2")
+
+            </span>
+
+        </div>
+
+        <!-- Continue Shopping -->
+
+        <a asp-controller="Shop"
+           asp-action="Index"
+           class="btn shopping-btn w-100">
+
+            Continue Shopping
+
+        </a>
+
+        <p class="text-center text-muted small mt-3">
+
+            Your order details have been saved successfully.
+
+        </p>
+
+    </div>
+
+</div>

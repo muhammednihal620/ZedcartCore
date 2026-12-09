@@ -1,0 +1,129 @@
+﻿
+@model ErrorViewModel
+
+@{
+    Layout = null;
+    ViewData["Title"] = "Something Went Wrong";
+}
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1" />
+
+    <title>Error - ZEDCART</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .error-card {
+            background: white;
+            width: 100%;
+            max-width: 480px;
+            padding: 40px 25px;
+            text-align: center;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px #00000015;
+        }
+
+        .brand {
+            font-size: 30px;
+            font-weight: bold;
+            color: #0b3d91;
+        }
+
+        .error-code {
+            font-size: 65px;
+            font-weight: bold;
+            color: #0b3d91;
+            margin: 25px 0 10px;
+        }
+
+        h2 {
+            color: #222;
+        }
+
+        p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .home-button {
+            display: inline-block;
+            background: #0b3d91;
+            color: white;
+            padding: 13px 25px;
+            text-decoration: none;
+            border-radius: 7px;
+            margin-top: 15px;
+        }
+
+        .home-button:hover {
+            background: #082d6d;
+        }
+
+        .request-id {
+            font-size: 11px;
+            color: #888;
+            overflow-wrap: anywhere;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <main class="error-card">
+
+        <div class="brand">
+            ZEDCART
+        </div>
+
+        <div class="error-code">
+            500
+        </div>
+
+        <h2>Something Went Wrong</h2>
+
+        <p>
+            We could not complete your request.
+            Please try again later.
+        </p>
+
+        <a href="/" class="home-button">
+            Back to Home
+        </a>
+
+        @if (Model.ShowRequestId)
+        {
+            <p class="request-id">
+                Reference ID: @Model.RequestId
+            </p>
+        }
+
+    </main>
+
+</body>
+
+</html>

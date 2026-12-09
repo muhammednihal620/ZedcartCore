@@ -1,0 +1,34 @@
+﻿# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Build files
+bin/
+obj/
+
+# Secrets
+secrets.json
+.env
+.env.*
+appsettings.Production.json
+
+# Database files
+*.mdf
+*.ldf
+*.bak
+
+# Temporary testing files
+**/Controllers/EmailTestController.cs
+**/Controllers/ExceptionTestController.cs
+**/Views/EmailTest/
+
+# Logs
+*.log
+
+# Publish files
+publish/
+*.pubxml
+*.pubxml.user
+# Temporary admin migration
+**/Data/AdminAccountMigration.cs

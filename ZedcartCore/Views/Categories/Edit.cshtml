@@ -1,0 +1,303 @@
+﻿
+@model ZedcartCore.Models.Category
+
+@{
+    ViewData["Title"] = "Edit Category";
+}
+
+<style>
+
+    .edit-category-container {
+        max-width: 800px;
+        margin: 30px auto;
+    }
+
+    .category-heading {
+        color: #0b3d91;
+        font-weight: 700;
+    }
+
+    .edit-category-card {
+        background: white;
+        border: 1px solid #e5e5e5;
+        border-radius: 12px;
+        padding: 30px;
+    }
+
+    .category-image {
+        width: 130px;
+        height: 130px;
+        object-fit: contain;
+        border: 1px solid #dddddd;
+        border-radius: 8px;
+    }
+
+    .category-no-image {
+        width: 130px;
+        height: 130px;
+        background: #f5f5f5;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #777777;
+    }
+
+    .save-category-btn {
+        background: #0b3d91;
+        color: white;
+        font-weight: 600;
+        padding: 10px 25px;
+    }
+
+    .save-category-btn:hover {
+        background: #082d6c;
+        color: white;
+    }
+
+    #newImagePreview {
+        display: none;
+    }
+
+</style>
+
+<div class="container edit-category-container">
+
+    <a asp-controller="Categories"
+       asp-action="Index"
+       class="btn btn-outline-primary mb-4">
+
+        ← Back to Categories
+
+    </a>
+
+    <div class="edit-category-card shadow-sm">
+
+        <h2 class="category-heading">
+            ✏️ Edit Category
+        </h2>
+
+        <p class="text-muted mb-4">
+
+            Category ID: @Model.CategoryId
+
+        </p>
+
+        <form asp-controller="Categories"
+              asp-action="Edit"
+              asp-route-id="@Model.CategoryId"
+              method="post"
+              enctype="multipart/form-data">
+
+            <input type="hidden"
+                   asp-for="CategoryId" />
+
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3">
+            </div>
+
+
+            <!-- Category Name -->
+
+            <div class="mb-3">
+
+                <label asp-for="CategoryName"
+                       class="form-label fw-bold">
+                </label>
+
+                <input asp-for="CategoryName"
+                       class="form-control"
+                       maxlength="100"
+                       placeholder="Enter category name" />
+
+                <span asp-validation-for="CategoryName"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+
+            <!-- Description -->
+
+            <div class="mb-3">
+
+                <label asp-for="Description"
+                       class="form-label fw-bold">
+                </label>
+
+                <textarea asp-for="Description"
+                          class="form-control"
+                          rows="4"
+                          maxlength="500"
+                          placeholder="Enter category description">
+                </textarea>
+
+                <span asp-validation-for="Description"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+
+            <!-- Current Category Image -->
+
+            <div class="mb-4">
+
+                <label class="form-label fw-bold">
+
+                    Current Category Image
+
+                </label>
+
+                <div>
+
+                    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                    {
+                        <img src="@Model.ImageUrl"
+                             class="category-image"
+                             alt="@Model.CategoryName" />
+                    }
+                    else
+                    {
+                        <div class="category-no-image">
+
+                            No Image
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+
+            <!-- Choose New Image -->
+
+            <div class="mb-4">
+
+                <label for="categoryImage"
+                       class="form-label fw-bold">
+
+                    Choose New Image
+
+                </label>
+
+                <input type="file"
+                       name="imageFile"
+                       id="categoryImage"
+                       class="form-control"
+                       accept=".jpg,.jpeg,.png,.webp"
+                       onchange="previewNewImage(event)" />
+
+                <small class="text-muted">
+
+                    Leave empty to keep the current image.
+                    Maximum image size: 5 MB.
+
+                </small>
+
+                <div class="mt-3">
+
+                    <img id="newImagePreview"
+                         class="category-image"
+                         alt="New Category Image Preview" />
+
+                </div>
+
+            </div>
+
+
+            <!-- Active Status -->
+
+            <div class="form-check mb-4">
+
+                <input asp-for="IsActive"
+                       class="form-check-input" />
+
+                <label asp-for="IsActive"
+                       class="form-check-label fw-bold">
+
+                    Active Category
+
+                </label>
+
+            </div>
+
+
+            <!-- Save and Cancel Buttons -->
+
+            <div class="d-flex gap-2 flex-wrap">
+
+                <button type="submit"
+                        class="btn save-category-btn">
+
+                    Save Changes
+
+                </button>
+
+                <a asp-controller="Categories"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary">
+
+                    Cancel
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        function previewNewImage(event) {
+
+            const file = event.target.files[0];
+
+            const preview =
+                document.getElementById("newImagePreview");
+
+            if (!file) {
+
+                preview.removeAttribute("src");
+
+                preview.style.display = "none";
+
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+
+                alert("Image must not exceed 5 MB.");
+
+                event.target.value = "";
+
+                preview.removeAttribute("src");
+
+                preview.style.display = "none";
+
+                return;
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = function (e) {
+
+                preview.src = e.target.result;
+
+                preview.style.display = "block";
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+    </script>
+}

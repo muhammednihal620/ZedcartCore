@@ -1,0 +1,121 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+/* ZEDCART Header */
+
+.zedcart-navbar {
+    background-color: #0b3d91;
+    padding: 15px 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.zedcart-logo {
+    color: #ffcc00 !important;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.zedcart-navbar .nav-link {
+    color: white !important;
+    font-weight: 500;
+    margin: 0 8px;
+}
+
+    .zedcart-navbar .nav-link:hover {
+        color: #ffcc00 !important;
+    }
+
+.zedcart-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.header-link {
+    color: white;
+    text-decoration: none;
+}
+
+.register-btn {
+    background: #ffcc00;
+    color: #0b3d91;
+    padding: 9px 16px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.cart-link {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.cart-count {
+    background: #ffcc00;
+    color: #0b3d91;
+    padding: 3px 7px;
+    border-radius: 50%;
+}
+
+.main-content {
+    min-height: 65vh;
+    padding-top: 30px;
+}
+
+/* Footer */
+
+.zedcart-footer {
+    background: #0b3d91;
+    color: white;
+    padding: 25px 0;
+    margin-top: 30px;
+}
+
+    .zedcart-footer h4 {
+        color: #ffcc00;
+        font-weight: bold;
+    }
+
+    .zedcart-footer a {
+        color: #ffcc00;
+        text-decoration: none;
+    }
+.zedcart-navbar .cart-link {
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+    .zedcart-navbar .cart-link:hover {
+        color: #ffcf00;
+    }

@@ -1,0 +1,435 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - ZEDCART</title>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/ZedcartCore.styles.css"
+          asp-append-version="true" />
+
+    <style>
+
+        /* Category Dropdown Design */
+
+        .zedcart-navbar .dropdown-menu {
+            background-color: #ffffff;
+            border-radius: 8px;
+            min-width: 200px;
+            padding: 8px 0;
+        }
+
+        .zedcart-navbar .dropdown-item {
+            color: #0b3d91;
+            padding: 10px 18px;
+            font-weight: 500;
+        }
+
+        .zedcart-navbar .dropdown-item:hover,
+        .zedcart-navbar .dropdown-item:focus {
+            background-color: #eaf2ff;
+            color: #0b3d91;
+        }
+
+        .zedcart-navbar .dropdown-item:active {
+            background-color: #0b3d91;
+            color: #ffffff;
+        }
+
+        /* Mobile Navigation */
+
+        @@media (max-width: 991.98px) {
+
+            .zedcart-actions {
+                flex-wrap: wrap;
+                padding-top: 15px;
+                padding-bottom: 10px;
+            }
+
+            .zedcart-navbar .dropdown-menu {
+                margin-bottom: 10px;
+            }
+
+            .zedcart-actions span {
+                overflow-wrap: anywhere;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- ================================= -->
+    <!-- HEADER -->
+    <!-- ================================= -->
+
+    <header>
+
+        <nav class="navbar navbar-expand-lg zedcart-navbar">
+
+            <div class="container">
+
+                <!-- Website Logo -->
+
+                <a class="navbar-brand zedcart-logo"
+                   asp-controller="Home"
+                   asp-action="Index">
+
+                    🛍 ZEDCART
+
+                </a>
+
+
+                <!-- Mobile Menu Button -->
+
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#zedcartMenu"
+                        aria-controls="zedcartMenu"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+
+                    <span class="navbar-toggler-icon"></span>
+
+                </button>
+
+
+                <div class="collapse navbar-collapse"
+                     id="zedcartMenu">
+
+                    <ul class="navbar-nav me-auto ms-lg-4">
+
+
+                        <!-- Home -->
+
+                        <li class="nav-item">
+
+                            <a class="nav-link"
+                               asp-controller="Home"
+                               asp-action="Index">
+
+                                Home
+
+                            </a>
+
+                        </li>
+
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <!-- ================================= -->
+                            <!-- ADMIN MENU -->
+                            <!-- ================================= -->
+
+
+                            <!-- Admin Dashboard -->
+
+                            <li class="nav-item">
+
+                                <a class="nav-link"
+                                   asp-controller="Admin"
+                                   asp-action="Index">
+
+                                    Admin Dashboard
+
+                                </a>
+
+                            </li>
+
+
+                            <!-- Manage Products -->
+
+                            <li class="nav-item">
+
+                                <a class="nav-link"
+                                   asp-controller="Products"
+                                   asp-action="Index">
+
+                                    Manage Products
+
+                                </a>
+
+                            </li>
+
+
+                            <!-- Manage Categories -->
+
+                            <li class="nav-item">
+
+                                <a class="nav-link"
+                                   asp-controller="Categories"
+                                   asp-action="Index">
+
+                                    Manage Categories
+
+                                </a>
+
+                            </li>
+
+
+                            <!-- Manage Orders -->
+
+                            <li class="nav-item">
+
+                                <a class="nav-link"
+                                   asp-controller="AdminOrders"
+                                   asp-action="Index">
+
+                                    Manage Orders
+
+                                </a>
+
+                            </li>
+                        }
+                        else
+                        {
+                            <!-- ================================= -->
+                            <!-- CUSTOMER / GUEST MENU -->
+                            <!-- ================================= -->
+
+
+                            <!-- Products -->
+
+                            <li class="nav-item">
+
+                                <a class="nav-link"
+                                   asp-controller="Shop"
+                                   asp-action="Index">
+
+                                    Products
+
+                                </a>
+
+                            </li>
+
+
+                            <!-- Dynamic Category Dropdown -->
+
+                            @await Component.InvokeAsync("CategoryMenu")
+
+
+                            <!-- About -->
+
+                            <li class="nav-item">
+
+                                <a class="nav-link" href="#">
+
+                                    About
+
+                                </a>
+
+                            </li>
+                        }
+
+                    </ul>
+
+
+                    <!-- ================================= -->
+                    <!-- LOGIN / LOGOUT SECTION -->
+                    <!-- ================================= -->
+
+                    <div class="zedcart-actions
+                                d-flex align-items-center gap-3">
+
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <!-- Admin Label -->
+
+                                <span class="text-warning fw-bold">
+
+                                    Admin
+
+                                </span>
+                            }
+                            else if (User.IsInRole("Customer"))
+                            {
+                                <!-- Customer Email -->
+
+                                <span class="text-white">
+
+                                    @User.Identity.Name
+
+                                </span>
+
+
+                                <!-- My Orders -->
+
+                                <a asp-controller="Orders"
+                                   asp-action="Index"
+                                   class="header-link">
+
+                                    My Orders
+
+                                </a>
+
+
+                                <!-- Shopping Cart -->
+
+                                <a asp-controller="Cart"
+                                   asp-action="Index"
+                                   class="cart-link">
+
+                                    🛒 Cart
+
+                                    <span class="cart-count">
+
+                                        @await Component.InvokeAsync("CartCount")
+
+                                    </span>
+
+                                </a>
+                            }
+
+
+                            <!-- Logout -->
+
+                            <form asp-controller="Account"
+                                  asp-action="Logout"
+                                  method="post"
+                                  class="m-0">
+
+                                <button type="submit"
+                                        class="btn btn-outline-light">
+
+                                    Logout
+
+                                </button>
+
+                            </form>
+                        }
+                        else
+                        {
+                            <!-- ================================= -->
+                            <!-- GUEST USER -->
+                            <!-- ================================= -->
+
+
+                            <!-- Login -->
+
+                            <a asp-controller="Account"
+                               asp-action="Login"
+                               class="header-link">
+
+                                Login
+
+                            </a>
+
+
+                            <!-- Register -->
+
+                            <a asp-controller="Account"
+                               asp-action="Register"
+                               class="register-btn">
+
+                                Register
+
+                            </a>
+
+
+                            <!-- Guest Cart -->
+
+                            <a asp-controller="Cart"
+                               asp-action="Index"
+                               class="cart-link">
+
+                                🛒 Cart
+
+                                <span class="cart-count">
+
+                                    0
+
+                                </span>
+
+                            </a>
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </nav>
+
+    </header>
+
+
+    <!-- ================================= -->
+    <!-- MAIN CONTENT -->
+    <!-- ================================= -->
+
+    <div class="container main-content">
+
+        <main role="main" class="pb-3">
+
+            @RenderBody()
+
+        </main>
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- FOOTER -->
+    <!-- ================================= -->
+
+    <footer class="zedcart-footer">
+
+        <div class="container text-center">
+
+            <h4>🛍 ZEDCART</h4>
+
+            <p>Your Online Shopping Destination</p>
+
+            <p>
+
+                &copy; 2026 ZEDCART. All Rights Reserved.
+
+                |
+
+                <a asp-controller="Home"
+                   asp-action="Privacy">
+
+                    Privacy
+
+                </a>
+
+            </p>
+
+        </div>
+
+    </footer>
+
+
+    <!-- ================================= -->
+    <!-- JAVASCRIPT FILES -->
+    <!-- ================================= -->
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="~/js/site.js"
+            asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

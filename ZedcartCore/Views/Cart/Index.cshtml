@@ -1,0 +1,612 @@
+﻿
+@model IEnumerable<ZedcartCore.Models.CartItem>
+
+@{
+    ViewData["Title"] = "Shopping Cart";
+
+    decimal grandTotal = Model.Sum(
+        c => c.Product.Price * c.Quantity);
+
+    int totalQuantity = Model.Sum(c => c.Quantity);
+
+    bool hasUnavailableProducts =
+        ViewBag.HasUnavailableProducts is true;
+
+    bool hasInsufficientStock = Model.Any(c =>
+        c.Product.Stock < c.Quantity);
+
+    bool canCheckout = Model.Any() &&
+        !hasUnavailableProducts &&
+        !hasInsufficientStock;
+}
+
+<style>
+
+    .cart-heading {
+        color: #0b3d91;
+        font-weight: 700;
+    }
+
+    .cart-image {
+        width: 100px;
+        height: 100px;
+        object-fit: contain;
+        border: 1px solid #eeeeee;
+        border-radius: 8px;
+        padding: 5px;
+    }
+
+    .cart-no-image {
+        width: 100px;
+        height: 100px;
+        background: #f5f5f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        font-size: 12px;
+        color: #777;
+    }
+
+    .cart-summary {
+        background: white;
+        border: 1px solid #e5e5e5;
+        border-radius: 12px;
+        padding: 25px;
+    }
+
+    .checkout-btn {
+        background: #fb641b;
+        color: white;
+        font-weight: bold;
+        padding: 12px;
+    }
+
+    .checkout-btn:hover {
+        background: #e55a15;
+        color: white;
+    }
+
+    .checkout-disabled {
+        background: #aaaaaa;
+        color: white;
+        font-weight: bold;
+        padding: 12px;
+        cursor: not-allowed;
+    }
+
+    .grand-total {
+        color: #0b3d91;
+        font-size: 24px;
+        font-weight: bold;
+    }
+
+    .quantity-select {
+        width: 75px;
+    }
+
+    .cart-category {
+        font-size: 13px;
+        color: #777;
+        margin-top: 4px;
+    }
+
+    .unavailable-row {
+        background: #fff5f5;
+    }
+
+    .unavailable-message {
+        color: #dc3545;
+        font-size: 13px;
+        font-weight: 600;
+        margin-top: 5px;
+    }
+
+    @@media (max-width: 576px) {
+
+        .cart-image,
+        .cart-no-image {
+            width: 70px;
+            height: 70px;
+        }
+
+        .cart-summary {
+            padding: 18px;
+        }
+
+        .grand-total {
+            font-size: 20px;
+        }
+    }
+
+</style>
+
+
+<div class="container mt-4 mb-5">
+
+    <h2 class="cart-heading mb-4">
+
+        🛒 My Shopping Cart
+
+    </h2>
+
+
+    <!-- Success Message -->
+
+    @if (TempData["SuccessMessage"] is string success)
+    {
+        <div class="alert alert-success" role="alert">
+
+            @success
+
+        </div>
+    }
+
+
+    <!-- Error Message -->
+
+    @if (TempData["ErrorMessage"] is string error)
+    {
+        <div class="alert alert-danger" role="alert">
+
+            @error
+
+        </div>
+    }
+
+
+    <!-- Unavailable Product Warning -->
+
+    @if (hasUnavailableProducts)
+    {
+        <div class="alert alert-warning" role="alert">
+
+            <strong>⚠ Unavailable Products</strong>
+
+            <div>
+
+                Some products in your cart are
+                currently unavailable.
+
+                Please remove them before checkout.
+
+            </div>
+
+        </div>
+    }
+
+
+    <!-- Insufficient Stock Warning -->
+
+    @if (hasInsufficientStock)
+    {
+        <div class="alert alert-warning" role="alert">
+
+            <strong>⚠ Stock Availability</strong>
+
+            <div>
+
+                Some products have insufficient stock.
+                Please update the quantity or remove
+                those products before checkout.
+
+            </div>
+
+        </div>
+    }
+
+
+    <!-- Empty Cart -->
+
+    @if (!Model.Any())
+    {
+        <div class="card shadow-sm border-0 p-5 text-center">
+
+            <h2>🛒</h2>
+
+            <h4>Your cart is empty</h4>
+
+            <p class="text-muted">
+
+                Add your favourite products to your cart.
+
+            </p>
+
+            <div>
+
+                <a asp-controller="Shop"
+                   asp-action="Index"
+                   class="btn btn-primary">
+
+                    Continue Shopping
+
+                </a>
+
+            </div>
+
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+
+
+            <!-- Cart Products -->
+
+            <div class="col-lg-8">
+
+                <div class="card shadow-sm border-0">
+
+                    <div class="table-responsive">
+
+                        <table class="table align-middle mb-0">
+
+                            <thead class="table-light">
+
+                                <tr>
+
+                                    <th>Product</th>
+                                    <th>Price</th>
+                                    <th>Quantity</th>
+                                    <th>Subtotal</th>
+                                    <th>Action</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                @foreach (var item in Model)
+                                {
+                                    bool isAvailable =
+                                        item.Product.CategoryId == null ||
+                                        (item.Product.Category != null &&
+                                         item.Product.Category.IsActive);
+
+                                    <tr class="@(!isAvailable ? "unavailable-row" : "")">
+
+
+                                        <!-- Product Image and Name -->
+
+                                        <td>
+
+                                            <div class="d-flex
+                                                        align-items-center
+                                                        gap-3">
+
+                                                @if (!string.IsNullOrEmpty(
+                                                    item.Product.ImageUrl))
+                                                {
+                                                    <img src="@item.Product.ImageUrl"
+                                                         class="cart-image"
+                                                         alt="@item.Product.ProductName" />
+                                                }
+                                                else
+                                                {
+                                                    <div class="cart-no-image">
+
+                                                        No Image
+
+                                                    </div>
+                                                }
+
+                                                <div>
+
+
+                                                    <!-- Product Name -->
+
+                                                    @if (isAvailable)
+                                                    {
+                                                        <a asp-controller="Shop"
+                                                           asp-action="Details"
+                                                           asp-route-id="@item.ProductId"
+                                                           class="text-decoration-none fw-bold">
+
+                                                            @item.Product.ProductName
+
+                                                        </a>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="fw-bold text-muted">
+
+                                                            @item.Product.ProductName
+
+                                                        </span>
+                                                    }
+
+
+                                                    <!-- Category Name -->
+
+                                                    <div class="cart-category">
+
+                                                        @(item.Product.Category?.CategoryName
+                                                            ?? "Uncategorized")
+
+                                                    </div>
+
+
+                                                    <!-- Category Availability -->
+
+                                                    @if (!isAvailable)
+                                                    {
+                                                        <div class="unavailable-message">
+
+                                                            Currently Unavailable
+
+                                                        </div>
+
+                                                        <div class="text-muted small">
+
+                                                            Please remove this product.
+
+                                                        </div>
+                                                    }
+
+
+                                                    <!-- Stock Availability -->
+
+                                                    @if (item.Product.Stock < item.Quantity)
+                                                    {
+                                                        <div class="text-danger small">
+
+                                                            Insufficient stock
+
+                                                        </div>
+                                                    }
+
+                                                </div>
+
+                                            </div>
+
+                                        </td>
+
+
+                                        <!-- Price -->
+
+                                        <td>
+
+                                            ₹@item.Product.Price.ToString("N2")
+
+                                        </td>
+
+
+                                        <!-- Quantity Update -->
+
+                                        <td>
+
+                                            @if (!isAvailable)
+                                            {
+                                                <select class="form-select quantity-select"
+                                                        aria-label="Unavailable product quantity"
+                                                        disabled>
+
+                                                    <option selected>
+
+                                                        @item.Quantity
+
+                                                    </option>
+
+                                                </select>
+                                            }
+                                            else if (item.Product.Stock > 0)
+                                            {
+                                                <form asp-controller="Cart"
+                                                      asp-action="UpdateQuantity"
+                                                      method="post">
+
+                                                    <input type="hidden"
+                                                           name="cartItemId"
+                                                           value="@item.CartItemId" />
+
+                                                    <select name="quantity"
+                                                            class="form-select quantity-select"
+                                                            aria-label="Product quantity"
+                                                            onchange="this.form.requestSubmit()">
+
+                                                        @if (item.Quantity > item.Product.Stock)
+                                                        {
+                                                            <option value="@item.Quantity"
+                                                                    selected
+                                                                    disabled>
+
+                                                                @item.Quantity
+
+                                                            </option>
+                                                        }
+
+                                                        @for (int i = 1;
+                                                              i <= Math.Min(
+                                                                  item.Product.Stock,
+                                                                  Math.Max(10, item.Quantity));
+                                                              i++)
+                                                        {
+                                                            if (i == item.Quantity)
+                                                            {
+                                                                <option value="@i"
+                                                                        selected>
+
+                                                                    @i
+
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@i">
+
+                                                                    @i
+
+                                                                </option>
+                                                            }
+                                                        }
+
+                                                    </select>
+
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-danger">
+
+                                                    Out of Stock
+
+                                                </span>
+                                            }
+
+                                        </td>
+
+
+                                        <!-- Subtotal -->
+
+                                        <td class="fw-bold">
+
+                                            ₹@((item.Product.Price *
+                                                item.Quantity).ToString("N2"))
+
+                                        </td>
+
+
+                                        <!-- Remove Product -->
+
+                                        <td>
+
+                                            <form asp-controller="Cart"
+                                                  asp-action="Remove"
+                                                  method="post"
+                                                  onsubmit="return confirm('Remove this product from your cart?');">
+
+                                                <input type="hidden"
+                                                       name="cartItemId"
+                                                       value="@item.CartItemId" />
+
+                                                <button type="submit"
+                                                        class="btn btn-outline-danger btn-sm">
+
+                                                    Remove
+
+                                                </button>
+
+                                            </form>
+
+                                        </td>
+
+                                    </tr>
+                                }
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Continue Shopping -->
+
+                <a asp-controller="Shop"
+                   asp-action="Index"
+                   class="btn btn-outline-primary mt-4">
+
+                    ← Continue Shopping
+
+                </a>
+
+            </div>
+
+
+            <!-- Price Summary -->
+
+            <div class="col-lg-4">
+
+                <div class="cart-summary shadow-sm">
+
+                    <h4 class="mb-4">
+
+                        Price Details
+
+                    </h4>
+
+
+                    <!-- Total Items -->
+
+                    <div class="d-flex justify-content-between mb-3">
+
+                        <span>Total Items</span>
+
+                        <span>@totalQuantity</span>
+
+                    </div>
+
+
+                    <!-- Subtotal -->
+
+                    <div class="d-flex justify-content-between mb-3">
+
+                        <span>Subtotal</span>
+
+                        <span>₹@grandTotal.ToString("N2")</span>
+
+                    </div>
+
+                    <hr />
+
+
+                    <!-- Grand Total -->
+
+                    <div class="d-flex justify-content-between mb-4">
+
+                        <span class="fw-bold">
+
+                            Total Amount
+
+                        </span>
+
+                        <span class="grand-total">
+
+                            ₹@grandTotal.ToString("N2")
+
+                        </span>
+
+                    </div>
+
+
+                    <!-- Checkout Button -->
+
+                    @if (canCheckout)
+                    {
+                        <a asp-controller="Checkout"
+                           asp-action="Index"
+                           class="btn checkout-btn w-100">
+
+                            Proceed to Checkout
+
+                        </a>
+                    }
+                    else
+                    {
+                        <button type="button"
+                                class="btn checkout-disabled w-100"
+                                disabled>
+
+                            🔒 Proceed to Checkout
+
+                        </button>
+
+                        <div class="text-danger small mt-3 text-center">
+
+                            Please resolve unavailable products
+                            or stock issues before checkout.
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+</div>

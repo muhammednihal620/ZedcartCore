@@ -1,0 +1,509 @@
+﻿
+@model ZedcartCore.Models.Order
+
+@{
+    ViewData["Title"] = "Order Details";
+
+    string[] stages =
+    {
+        "Placed",
+        "Preparing",
+        "Shipped",
+        "Delivered"
+    };
+
+    int currentStage = Array.IndexOf(
+        stages, Model.OrderStatus);
+
+    bool isCancelled =
+        Model.OrderStatus == "Cancelled";
+
+    var statusClass = Model.OrderStatus switch
+    {
+        "Placed" => "bg-primary",
+        "Preparing" => "bg-warning text-dark",
+        "Shipped" => "bg-info text-dark",
+        "Delivered" => "bg-success",
+        "Cancelled" => "bg-danger",
+        _ => "bg-secondary"
+    };
+
+    // Payment Status Colour
+
+    string paymentClass = Model.PaymentStatus switch
+    {
+        "Paid" => "bg-success",
+        "Pending" => "bg-warning text-dark",
+        "Cancelled" => "bg-danger",
+        _ => "bg-secondary"
+    };
+}
+
+<style>
+
+    .details-container {
+        max-width: 900px;
+        margin: 30px auto;
+    }
+
+    .details-card {
+        background: white;
+        border: 1px solid #e5e5e5;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 25px;
+    }
+
+    .details-heading {
+        color: #0b3d91;
+        font-weight: 700;
+    }
+
+    .tracking-container {
+        display: flex;
+        margin: 30px 0;
+    }
+
+    .tracking-step {
+        flex: 1;
+        text-align: center;
+        position: relative;
+        min-width: 0;
+    }
+
+    .tracking-circle {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        background: #dddddd;
+        color: #666666;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 12px;
+        position: relative;
+        z-index: 2;
+        font-weight: bold;
+    }
+
+    .tracking-step.completed .tracking-circle {
+        background: #198754;
+        color: white;
+    }
+
+    .tracking-step:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        top: 16px;
+        left: 50%;
+        width: 100%;
+        height: 4px;
+        background: #dddddd;
+        z-index: 1;
+    }
+
+    .tracking-step.connected::after {
+        background: #198754;
+    }
+
+    .tracking-label {
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .tracking-step.completed .tracking-label {
+        color: #198754;
+    }
+
+    .details-product-image {
+        width: 85px;
+        height: 85px;
+        object-fit: contain;
+        border: 1px solid #eeeeee;
+        border-radius: 8px;
+    }
+
+    .details-no-image {
+        width: 85px;
+        height: 85px;
+        background: #f5f5f5;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+    }
+
+    .details-total {
+        font-size: 26px;
+        font-weight: bold;
+        color: #0b3d91;
+    }
+
+</style>
+
+<div class="container details-container">
+
+    <!-- Page Action Buttons -->
+
+    <div class="d-flex gap-2 flex-wrap mb-4">
+
+        <a asp-controller="Orders"
+           asp-action="Index"
+           class="btn btn-outline-primary">
+
+            ← Back to My Orders
+
+        </a>
+
+
+        <!-- Download Invoice Button -->
+
+        @if (!isCancelled)
+        {
+            <a asp-controller="Orders"
+               asp-action="Invoice"
+               asp-route-id="@Model.OrderId"
+               class="btn btn-success">
+
+                📄 Download Invoice
+
+            </a>
+        }
+
+    </div>
+
+
+    <!-- Order Information -->
+
+    <div class="details-card shadow-sm">
+
+        <div class="d-flex
+                    justify-content-between
+                    align-items-center">
+
+            <div>
+
+                <h3 class="details-heading">
+
+                    Order #@Model.OrderId
+
+                </h3>
+
+                <small class="text-muted">
+
+                    @Model.OrderDate.AddHours(5.5).ToString("dd MMM yyyy, hh:mm tt") IST
+
+                </small>
+
+            </div>
+
+            <span class="badge @statusClass p-2">
+
+                @Model.OrderStatus
+
+            </span>
+
+        </div>
+
+        <hr />
+
+        <h5 class="details-heading">
+
+            📦 Track Your Order
+
+        </h5>
+
+
+        @if (isCancelled)
+        {
+            <div class="alert alert-danger mt-4">
+
+                This order has been cancelled.
+
+            </div>
+        }
+        else
+        {
+            <div class="tracking-container">
+
+                @for (int i = 0; i < stages.Length; i++)
+                {
+                    string completedClass =
+                        i <= currentStage
+                        ? "completed"
+                        : "";
+
+                    string connectedClass =
+                        i < currentStage
+                        ? "connected"
+                        : "";
+
+                    <div class="tracking-step
+                                @completedClass
+                                @connectedClass">
+
+                        <div class="tracking-circle">
+
+                            @if (i <= currentStage)
+                            {
+                                <span>✓</span>
+                            }
+                            else
+                            {
+                                <span>@(i + 1)</span>
+                            }
+
+                        </div>
+
+                        <div class="tracking-label">
+
+                            @stages[i]
+
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+        }
+
+    </div>
+
+
+    <!-- Ordered Products -->
+
+    <div class="details-card shadow-sm">
+
+        <h5 class="details-heading mb-4">
+
+            Ordered Products
+
+        </h5>
+
+        @foreach (var item in Model.OrderItems)
+        {
+            <div class="d-flex
+                        align-items-center
+                        gap-3 mb-3">
+
+                @if (!string.IsNullOrEmpty(item.ImageUrl))
+                {
+                    <img src="@item.ImageUrl"
+                         class="details-product-image"
+                         alt="@item.ProductName" />
+                }
+                else
+                {
+                    <div class="details-no-image">
+
+                        No Image
+
+                    </div>
+                }
+
+                <div class="flex-grow-1">
+
+                    <h6 class="fw-bold">
+
+                        @item.ProductName
+
+                    </h6>
+
+                    <div class="text-muted small">
+
+                        Price: ₹@item.Price.ToString("N2")
+
+                    </div>
+
+                    <div class="text-muted small">
+
+                        Quantity: @item.Quantity
+
+                    </div>
+
+                </div>
+
+                <div class="fw-bold">
+
+                    ₹@item.Subtotal.ToString("N2")
+
+                </div>
+
+            </div>
+
+            <hr />
+        }
+
+    </div>
+
+
+    <!-- Delivery Address -->
+
+    <div class="details-card shadow-sm">
+
+        <h5 class="details-heading mb-4">
+
+            📍 Delivery Address
+
+        </h5>
+
+        <div class="fw-bold mb-2">
+
+            @Model.FullName
+
+        </div>
+
+        <div>@Model.HouseName</div>
+
+        <div>@Model.Street</div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Landmark))
+        {
+            <div>
+
+                Landmark: @Model.Landmark
+
+            </div>
+        }
+
+        <div>
+
+            @Model.City, @Model.District
+
+        </div>
+
+        <div>
+
+            @Model.State - @Model.Pincode
+
+        </div>
+
+        <div class="mt-3">
+
+            <strong>Mobile:</strong>
+
+            @Model.PhoneNumber
+
+        </div>
+
+    </div>
+
+
+    <!-- Payment Details -->
+
+    <div class="details-card shadow-sm">
+
+        <h5 class="details-heading mb-4">
+
+            💳 Payment Details
+
+        </h5>
+
+        <div class="d-flex
+                    justify-content-between mb-3">
+
+            <span>Payment Method</span>
+
+            <span class="fw-bold">
+
+                @(Model.PaymentMethod == "COD"
+                    ? "Cash on Delivery"
+                    : Model.PaymentMethod)
+
+            </span>
+
+        </div>
+
+
+        <!-- Payment Status Badge -->
+
+        <div class="d-flex
+                    justify-content-between
+                    align-items-center mb-3">
+
+            <span>Payment Status</span>
+
+            <span class="badge @paymentClass p-2">
+
+                @Model.PaymentStatus
+
+            </span>
+
+        </div>
+
+        <hr />
+
+        <div class="d-flex
+                    justify-content-between mb-3">
+
+            <span>Total Items</span>
+
+            <span>
+
+                @Model.OrderItems.Sum(i => i.Quantity)
+
+            </span>
+
+        </div>
+
+        <div class="d-flex
+                    justify-content-between mb-3">
+
+            <span>Subtotal</span>
+
+            <span>
+
+                ₹@Model.TotalAmount.ToString("N2")
+
+            </span>
+
+        </div>
+
+        <div class="d-flex
+                    justify-content-between mb-3">
+
+            <span>Delivery Charge</span>
+
+            <span class="text-success fw-bold">
+
+                FREE
+
+            </span>
+
+        </div>
+
+        <hr />
+
+        <div class="d-flex
+                    justify-content-between
+                    align-items-center">
+
+            <span class="fw-bold">
+
+                Total Amount
+
+            </span>
+
+            <span class="details-total">
+
+                ₹@Model.TotalAmount.ToString("N2")
+
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- Continue Shopping -->
+
+    <a asp-controller="Shop"
+       asp-action="Index"
+       class="btn btn-primary">
+
+        Continue Shopping
+
+    </a>
+
+</div>

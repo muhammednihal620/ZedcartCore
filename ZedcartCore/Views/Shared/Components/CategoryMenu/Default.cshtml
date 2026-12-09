@@ -1,0 +1,83 @@
+﻿
+@model IEnumerable<ZedcartCore.Models.Category>
+
+<li class="nav-item dropdown">
+
+    <!-- Category Dropdown Button -->
+
+    <a class="nav-link dropdown-toggle"
+       href="#"
+       id="categoryDropdown"
+       role="button"
+       data-bs-toggle="dropdown"
+       aria-expanded="false">
+
+        Categories
+
+    </a>
+
+
+    <!-- Category Dropdown Menu -->
+
+    <ul class="dropdown-menu shadow-sm"
+        aria-labelledby="categoryDropdown">
+
+
+        <!-- All Products -->
+
+        <li>
+
+            <a class="dropdown-item fw-bold"
+               asp-controller="Shop"
+               asp-action="Index">
+
+                All Products
+
+            </a>
+
+        </li>
+
+
+        <li>
+
+            <hr class="dropdown-divider" />
+
+        </li>
+
+
+        <!-- Dynamic Categories -->
+
+        @if (Model.Any())
+        {
+            @foreach (var category in Model)
+            {
+                <li>
+
+                    <a class="dropdown-item"
+                       asp-controller="Shop"
+                       asp-action="Index"
+                       asp-route-categoryId="@category.CategoryId">
+
+                        @category.CategoryName
+
+                    </a>
+
+                </li>
+            }
+        }
+        else
+        {
+            <li>
+
+                <span class="dropdown-item-text text-muted">
+
+                    No categories available
+
+                </span>
+
+            </li>
+        }
+
+    </ul>
+
+</li>

@@ -1,0 +1,560 @@
+﻿
+@model IEnumerable<ZedcartCore.Models.Order>
+
+@{
+    ViewData["Title"] = "My Orders";
+}
+
+<style>
+
+    .orders-heading {
+        color: #0b3d91;
+        font-weight: 700;
+    }
+
+    .order-card {
+        background: white;
+        border: 1px solid #dddddd;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        overflow: hidden;
+    }
+
+    .order-header {
+        background: #f5f7fa;
+        padding: 18px;
+        border-bottom: 1px solid #eeeeee;
+    }
+
+    .order-body {
+        padding: 20px;
+    }
+
+    .order-product-image {
+        width: 85px;
+        height: 85px;
+        object-fit: contain;
+        border: 1px solid #eeeeee;
+        border-radius: 8px;
+    }
+
+    .order-no-image {
+        width: 85px;
+        height: 85px;
+        background: #f5f5f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        font-size: 12px;
+    }
+
+    .order-total {
+        color: #0b3d91;
+        font-size: 22px;
+        font-weight: bold;
+    }
+
+    .order-number {
+        color: #0b3d91;
+        font-weight: 700;
+    }
+
+    .cancel-icon {
+        width: 65px;
+        height: 65px;
+        background: #fff0f0;
+        color: #dc3545;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 35px;
+        margin: 0 auto 15px;
+    }
+
+</style>
+
+<div class="container mt-4 mb-5">
+
+    <h2 class="orders-heading mb-4">
+
+        📦 My Orders
+
+    </h2>
+
+
+    <!-- Success Message -->
+
+    @if (TempData["SuccessMessage"] is string success)
+    {
+        <div class="alert alert-success
+                    alert-dismissible fade show"
+             role="alert">
+
+            @success
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
+
+        </div>
+    }
+
+
+    <!-- Error Message -->
+
+    @if (TempData["ErrorMessage"] is string error)
+    {
+        <div class="alert alert-danger
+                    alert-dismissible fade show"
+             role="alert">
+
+            @error
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
+
+        </div>
+    }
+
+
+    @if (!Model.Any())
+    {
+        <div class="card shadow-sm border-0
+                    text-center p-5">
+
+            <h1>📦</h1>
+
+            <h4>No Orders Yet</h4>
+
+            <p class="text-muted">
+
+                You have not placed any orders.
+
+            </p>
+
+            <div>
+
+                <a asp-controller="Shop"
+                   asp-action="Index"
+                   class="btn btn-primary">
+
+                    Start Shopping
+
+                </a>
+
+            </div>
+
+        </div>
+    }
+    else
+    {
+        <p class="text-muted mb-4">
+
+            Total Orders: @Model.Count()
+
+        </p>
+
+
+        @foreach (var order in Model)
+        {
+            var statusClass = order.OrderStatus switch
+            {
+                "Placed" => "bg-primary",
+
+                "Preparing" => "bg-warning text-dark",
+
+                "Shipped" => "bg-info text-dark",
+
+                "Delivered" => "bg-success",
+
+                "Cancelled" => "bg-danger",
+
+                _ => "bg-secondary"
+            };
+
+
+            string paymentClass = order.PaymentStatus switch
+            {
+                "Paid" => "bg-success",
+                "Pending" => "bg-warning text-dark",
+                "Cancelled" => "bg-danger",
+                _ => "bg-secondary"
+            };
+
+            // Check Cancellation Eligibility
+
+            bool canCancel =
+                (order.OrderStatus == "Placed" ||
+                 order.OrderStatus == "Preparing") &&
+                 order.PaymentMethod == "COD" &&
+                 order.PaymentStatus == "Pending";
+
+
+            string modalId =
+                $"cancelModal{order.OrderId}";
+
+
+            <div class="order-card shadow-sm">
+
+                <!-- Order Header -->
+
+                <div class="order-header">
+
+                    <div class="d-flex
+                                justify-content-between
+                                align-items-center">
+
+                        <div>
+
+                            <h5 class="order-number mb-1">
+
+                                Order #@order.OrderId
+
+                            </h5>
+
+                            <small class="text-muted">
+
+                                @order.OrderDate.AddHours(5.5).ToString("dd MMM yyyy, hh:mm tt") IST
+
+                            </small>
+
+                        </div>
+
+                        <span class="badge @statusClass p-2">
+
+                            @order.OrderStatus
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Order Body -->
+
+                <div class="order-body">
+
+                    @foreach (var item in order.OrderItems)
+                    {
+                        <div class="d-flex
+                                    align-items-center
+                                    gap-3 mb-3">
+
+                            @if (!string.IsNullOrEmpty(
+                                item.ImageUrl))
+                            {
+                                <img src="@item.ImageUrl"
+                                     class="order-product-image"
+                                     alt="@item.ProductName" />
+                            }
+                            else
+                            {
+                                <div class="order-no-image">
+
+                                    No Image
+
+                                </div>
+                            }
+
+                            <div class="flex-grow-1">
+
+                                <h6 class="fw-bold mb-2">
+
+                                    @item.ProductName
+
+                                </h6>
+
+                                <div class="text-muted small">
+
+                                    Price:
+                                    ₹@item.Price.ToString("N2")
+
+                                </div>
+
+                                <div class="text-muted small">
+
+                                    Quantity: @item.Quantity
+
+                                </div>
+
+                            </div>
+
+                            <div class="fw-bold">
+
+                                ₹@item.Subtotal.ToString("N2")
+
+                            </div>
+
+                        </div>
+
+                        <hr />
+                    }
+
+
+                    <!-- Payment Details -->
+
+                    <div class="row mb-3">
+
+                        <div class="col-md-6">
+
+                            <small class="text-muted">
+
+                                Payment Method
+
+                            </small>
+
+                            <div class="fw-bold">
+
+                                @(order.PaymentMethod == "COD"
+                                    ? "Cash on Delivery"
+                                    : order.PaymentMethod)
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <small class="text-muted">
+
+                                Payment Status
+
+                            </small>
+
+                            <div>
+                                <span class="badge @paymentClass p-2">
+                                    @order.PaymentStatus
+                                </span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <hr />
+
+
+                    <!-- Total Amount -->
+
+                    <div class="d-flex
+                                justify-content-between
+                                align-items-center mb-4">
+
+                        <span class="fw-bold">
+
+                            Order Total
+
+                        </span>
+
+                        <span class="order-total">
+
+                            ₹@order.TotalAmount.ToString("N2")
+
+                        </span>
+
+                    </div>
+
+                        
+<!-- Order Actions -->
+
+<div class="d-flex gap-2 flex-wrap">
+
+    <a asp-controller="Orders"
+       asp-action="Details"
+       asp-route-id="@order.OrderId"
+       class="btn btn-outline-primary">
+
+        View Order Details
+
+    </a>
+
+
+    @if (order.OrderStatus != "Cancelled")
+    {
+        <a asp-controller="Orders"
+           asp-action="Invoice"
+           asp-route-id="@order.OrderId"
+           class="btn btn-outline-success">
+
+            📄 Download Invoice
+
+        </a>
+    }
+
+
+    @if (canCancel)
+    {
+        <button type="button"
+                class="btn btn-outline-danger"
+                data-bs-toggle="modal"
+                data-bs-target="#@modalId">
+
+            Cancel Order
+
+        </button>
+    }
+
+</div>
+
+
+
+                    <!-- Cancellation Information -->
+
+                    @if (order.OrderStatus == "Cancelled")
+                    {
+                        <div class="alert alert-danger
+                                    mt-3 mb-0">
+
+                            This order has been cancelled.
+
+                        </div>
+                    }
+                    else if (order.OrderStatus == "Shipped")
+                    {
+                        <div class="text-muted small mt-3">
+
+                            This order has already been shipped
+                            and cannot be cancelled.
+
+                        </div>
+                    }
+                    else if (order.OrderStatus == "Delivered")
+                    {
+                        <div class="text-success small mt-3">
+
+                            ✓ Order delivered successfully.
+
+                        </div>
+                    }
+                    else if (!canCancel)
+                    {
+                        <div class="text-muted small mt-3">
+
+                            Please contact support for cancellation.
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+
+            <!-- Cancel Order Confirmation Modal -->
+
+            @if (canCancel)
+            {
+                <div class="modal fade"
+                     id="@modalId"
+                     tabindex="-1"
+                     aria-labelledby="@(modalId + "Label")"
+                     aria-hidden="true">
+
+                    <div class="modal-dialog
+                                modal-dialog-centered">
+
+                        <div class="modal-content">
+
+                            <div class="modal-header">
+
+                                <h5 class="modal-title"
+                                    id="@(modalId + "Label")">
+
+                                    Cancel Order
+
+                                </h5>
+
+                                <button type="button"
+                                        class="btn-close"
+                                        data-bs-dismiss="modal"
+                                        aria-label="Close">
+                                </button>
+
+                            </div>
+
+
+                            <div class="modal-body
+                                        text-center p-4">
+
+                                <div class="cancel-icon">
+
+                                    !
+
+                                </div>
+
+                                <h4>Are you sure?</h4>
+
+                                <p class="text-muted">
+
+                                    Do you want to cancel
+                                    Order #@order.OrderId?
+
+                                </p>
+
+                                <p class="text-danger small">
+
+                                    This action cannot be undone.
+
+                                </p>
+
+                            </div>
+
+
+                            <div class="modal-footer">
+
+                                <button type="button"
+                                        class="btn btn-secondary"
+                                        data-bs-dismiss="modal">
+
+                                    Keep Order
+
+                                </button>
+
+
+                                <form asp-controller="Orders"
+                                      asp-action="CancelOrder"
+                                      method="post"
+                                      class="m-0">
+
+                                    <input type="hidden"
+                                           name="orderId"
+                                           value="@order.OrderId" />
+
+                                    <button type="submit"
+                                            class="btn btn-danger">
+
+                                        Yes, Cancel Order
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+        }
+    }
+
+
+    <a asp-controller="Shop"
+       asp-action="Index"
+       class="btn btn-primary mt-3">
+
+        ← Continue Shopping
+
+    </a>
+
+</div>

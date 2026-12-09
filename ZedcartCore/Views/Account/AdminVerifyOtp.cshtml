@@ -1,0 +1,717 @@
+﻿@model ZedcartCore.Models.AdminVerifyOtpViewModel
+
+@{
+    ViewData["Title"] = "Admin OTP Verification";
+
+    int resendSeconds =
+        ViewBag.ResendRemainingSeconds is int seconds
+            ? Math.Clamp(seconds, 0, 60)
+            : 0;
+}
+
+<style>
+
+    .admin-otp-wrapper {
+        min-height: 75vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 35px 15px;
+        background: #f1f5f9;
+        border-radius: 15px;
+    }
+
+    .admin-otp-card {
+        width: 100%;
+        max-width: 460px;
+        background: #ffffff;
+        padding: 35px;
+        border-radius: 20px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.08);
+    }
+
+    .admin-brand {
+        text-align: center;
+        color: #0b3d91;
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        margin-bottom: 20px;
+    }
+
+    .admin-security-icon {
+        width: 80px;
+        height: 80px;
+        background: #eaf1ff;
+        color: #0b3d91;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 18px;
+    }
+
+    .admin-security-icon svg {
+        width: 42px;
+        height: 42px;
+    }
+
+    .admin-otp-title {
+        text-align: center;
+        font-size: 25px;
+        font-weight: 700;
+        color: #172033;
+        margin-bottom: 10px;
+    }
+
+    .admin-otp-description {
+        text-align: center;
+        font-size: 14px;
+        line-height: 1.6;
+        color: #64748b;
+        margin-bottom: 25px;
+    }
+
+    .admin-form-label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 8px;
+    }
+
+    .admin-email-input {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        background: #f1f5f9;
+        color: #475569;
+        font-size: 14px;
+    }
+
+    .admin-otp-input {
+        width: 100%;
+        padding: 15px 8px;
+        border: 2px solid #cbd5e1;
+        border-radius: 10px;
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: 10px;
+        text-align: center;
+        color: #0b3d91;
+        outline: none;
+        transition: 0.2s;
+    }
+
+    .admin-otp-input:focus {
+        border-color: #0b3d91;
+        box-shadow: 0 0 0 4px rgba(11, 61, 145, 0.10);
+    }
+
+    .admin-otp-input::placeholder {
+        color: #94a3b8;
+    }
+
+    .admin-verify-button {
+        width: 100%;
+        border: none;
+        border-radius: 10px;
+        padding: 14px;
+        background: #0b3d91;
+        color: #ffffff;
+        font-size: 15px;
+        font-weight: 600;
+        transition: 0.2s;
+        cursor: pointer;
+    }
+
+    .admin-verify-button:hover {
+        background: #082c6b;
+    }
+
+    .admin-verify-button:disabled {
+        background: #94a3b8;
+        cursor: not-allowed;
+    }
+
+    .admin-resend-section {
+        text-align: center;
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .admin-resend-text {
+        font-size: 14px;
+        color: #64748b;
+        margin-bottom: 12px;
+    }
+
+    .admin-resend-button {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #0b3d91;
+        border-radius: 9px;
+        background: #ffffff;
+        color: #0b3d91;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .admin-resend-button:hover:not(:disabled) {
+        background: #eaf1ff;
+    }
+
+    .admin-resend-button:disabled {
+        background: #e2e8f0;
+        color: #64748b;
+        border-color: #e2e8f0;
+        cursor: not-allowed;
+    }
+
+    .admin-timer-track {
+        height: 5px;
+        width: 100%;
+        background: #e2e8f0;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-top: 12px;
+    }
+
+    .admin-timer-progress {
+        height: 100%;
+        width: 100%;
+        background: #0b3d91;
+        border-radius: 10px;
+        transition: width 0.3s linear;
+    }
+
+    .admin-timer-message {
+        font-size: 12px;
+        color: #64748b;
+        margin-top: 8px;
+    }
+
+    .admin-security-info {
+        background: #fff8e5;
+        border: 1px solid #f5df9c;
+        border-radius: 10px;
+        padding: 15px;
+        margin-top: 24px;
+        color: #854d0e;
+    }
+
+    .admin-security-info h6 {
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .admin-security-info ul {
+        padding-left: 18px;
+        margin-bottom: 0;
+        font-size: 12px;
+        line-height: 1.9;
+    }
+
+    .admin-back-login {
+        text-align: center;
+        margin-top: 22px;
+    }
+
+    .admin-back-login a {
+        color: #0b3d91;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .admin-back-login a:hover {
+        text-decoration: underline;
+    }
+
+    .admin-alert {
+        padding: 12px 15px;
+        border-radius: 9px;
+        margin-bottom: 20px;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    .admin-alert-success {
+        background: #eaf7ee;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+    }
+
+    .admin-alert-error {
+        background: #fef2f2;
+        color: #b91c1c;
+        border: 1px solid #fecaca;
+    }
+
+    @@media (max-width: 576px) {
+
+        .admin-otp-wrapper {
+            padding: 20px 10px;
+        }
+
+        .admin-otp-card {
+            padding: 24px 18px;
+        }
+
+        .admin-otp-title {
+            font-size: 22px;
+        }
+
+        .admin-otp-input {
+            font-size: 26px;
+            letter-spacing: 7px;
+        }
+    }
+
+</style>
+
+<div class="admin-otp-wrapper">
+
+    <div class="admin-otp-card">
+
+        <!-- ZEDCART Brand -->
+
+        <div class="admin-brand">
+            ZEDCART
+        </div>
+
+        <!-- Security Icon -->
+
+        <div class="admin-security-icon">
+
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+
+                <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z">
+                </path>
+
+                <path d="m9 12 2 2 4-4">
+                </path>
+
+            </svg>
+
+        </div>
+
+        <h2 class="admin-otp-title">
+            Admin Verification
+        </h2>
+
+        <p class="admin-otp-description">
+            Enter the 6-digit security code sent
+            to your registered email to securely
+            access the Admin Dashboard.
+        </p>
+
+        <!-- Success Message -->
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="admin-alert admin-alert-success"
+                 role="status">
+
+                @TempData["SuccessMessage"]
+
+            </div>
+        }
+
+        <!-- Error Message -->
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="admin-alert admin-alert-error"
+                 role="alert">
+
+                @TempData["ErrorMessage"]
+
+            </div>
+        }
+
+        <!-- OTP Verification Form -->
+
+        <form asp-controller="Account"
+              asp-action="AdminVerifyOtp"
+              method="post"
+              id="adminVerifyForm">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3">
+            </div>
+
+            <!-- Admin Email -->
+
+            <div class="mb-3">
+
+                <label asp-for="Email"
+                       class="admin-form-label">
+                    Admin Email
+                </label>
+
+                <input asp-for="Email"
+                       class="admin-email-input"
+                       readonly
+                       autocomplete="off" />
+
+            </div>
+
+            <!-- OTP Input -->
+
+            <div class="mb-4">
+
+                <label asp-for="Otp"
+                       class="admin-form-label">
+                    Verification Code
+                </label>
+
+                <input asp-for="Otp"
+                       id="adminOtpInput"
+                       type="text"
+                       class="admin-otp-input"
+                       placeholder="000000"
+                       maxlength="6"
+                       minlength="6"
+                       inputmode="numeric"
+                       pattern="[0-9]{6}"
+                       autocomplete="one-time-code"
+                       aria-describedby="adminOtpError"
+                       required
+                       autofocus />
+
+                <span asp-validation-for="Otp"
+                      id="adminOtpError"
+                      class="text-danger d-block mt-2">
+                </span>
+
+            </div>
+
+            <!-- Verify Button -->
+
+            <button type="submit"
+                    id="adminVerifyButton"
+                    class="admin-verify-button">
+
+                Verify &amp; Login
+
+            </button>
+
+        </form>
+
+        <!-- Resend OTP Section -->
+
+        <div class="admin-resend-section">
+
+            <p class="admin-resend-text">
+                Didn't receive the OTP?
+            </p>
+
+            <form asp-controller="Account"
+                  asp-action="AdminResendOtp"
+                  method="post"
+                  id="adminResendForm">
+
+                <button type="submit"
+                        id="adminResendButton"
+                        class="admin-resend-button"
+                        data-seconds="@resendSeconds"
+                        disabled="@(resendSeconds > 0)">
+
+                    @(resendSeconds > 0
+                        ? $"Resend OTP in {resendSeconds}s"
+                        : "Resend OTP")
+
+                </button>
+
+            </form>
+
+            <!-- Countdown Progress Bar -->
+
+            <div id="adminTimerTrack"
+                 class="admin-timer-track"
+                 hidden="@(resendSeconds == 0)">
+
+                <div id="adminTimerProgress"
+                     class="admin-timer-progress">
+                </div>
+
+            </div>
+
+            <div id="adminTimerMessage"
+                 class="admin-timer-message"
+                 aria-live="polite">
+
+                @(resendSeconds > 0
+                    ? "Please wait before requesting another OTP."
+                    : "You can request a new OTP.")
+
+            </div>
+
+            <noscript>
+                <p class="text-muted small mt-2">
+                    Refresh this page after 60 seconds
+                    to update the resend button.
+                </p>
+            </noscript>
+
+        </div>
+
+        <!-- Security Information -->
+
+        <div class="admin-security-info">
+
+            <h6>Security Information</h6>
+
+            <ul>
+                <li>OTP expires in 5 minutes.</li>
+
+                <li>Maximum 5 incorrect OTP attempts.</li>
+
+                <li>Resend available after 60 seconds.</li>
+
+                <li>Maximum 5 OTP requests per hour.</li>
+
+                <li>Never share your verification code.</li>
+            </ul>
+
+        </div>
+
+        <!-- Back to Login -->
+
+        <div class="admin-back-login">
+
+            <a asp-controller="Account"
+               asp-action="Login">
+
+                &larr; Back to Login
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const otpInput =
+                document.getElementById("adminOtpInput");
+
+            const verifyForm =
+                document.getElementById("adminVerifyForm");
+
+            const verifyButton =
+                document.getElementById("adminVerifyButton");
+
+            const resendForm =
+                document.getElementById("adminResendForm");
+
+            const resendButton =
+                document.getElementById("adminResendButton");
+
+            const timerTrack =
+                document.getElementById("adminTimerTrack");
+
+            const timerProgress =
+                document.getElementById("adminTimerProgress");
+
+            const timerMessage =
+                document.getElementById("adminTimerMessage");
+
+            // ==========================================
+            // ALLOW ONLY NUMERIC OTP
+            // ==========================================
+
+            otpInput.addEventListener("input", function () {
+
+                this.value = this.value
+                    .replace(/[^0-9]/g, "")
+                    .slice(0, 6);
+
+            });
+
+            // ==========================================
+            // VERIFY BUTTON PROTECTION
+            // ==========================================
+
+            let isVerifying = false;
+
+            verifyForm.addEventListener("submit", function (event) {
+
+                if (isVerifying) {
+
+                    event.preventDefault();
+
+                    return;
+                }
+
+                if (event.defaultPrevented ||
+                    !verifyForm.checkValidity()) {
+
+                    return;
+                }
+
+                if (window.jQuery &&
+                    typeof window.jQuery.fn.valid === "function" &&
+                    !window.jQuery(verifyForm).valid()) {
+
+                    event.preventDefault();
+
+                    return;
+                }
+
+                isVerifying = true;
+
+                verifyButton.disabled = true;
+
+                verifyButton.textContent = "Verifying...";
+
+            });
+
+            // ==========================================
+            // RESEND OTP COUNTDOWN
+            // ==========================================
+
+            const parsedSeconds =
+                Number.parseInt(
+                    resendButton.dataset.seconds,
+                    10
+                );
+
+            const initialSeconds =
+                Math.max(
+                    0,
+                    Math.min(
+                        60,
+                        parsedSeconds || 0
+                    )
+                );
+
+            const endTime =
+                Date.now() + (initialSeconds * 1000);
+
+            let countdownInterval = null;
+
+            let isResending = false;
+
+            function updateCountdown() {
+
+                const remainingSeconds =
+                    Math.max(
+                        0,
+                        Math.ceil(
+                            (endTime - Date.now()) / 1000
+                        )
+                    );
+
+                if (remainingSeconds > 0) {
+
+                    resendButton.disabled = true;
+
+                    resendButton.textContent =
+                        `Resend OTP in ${remainingSeconds}s`;
+
+                    timerTrack.hidden = false;
+
+                    timerProgress.style.width =
+                        `${(remainingSeconds / 60) * 100}%`;
+
+                }
+                else {
+
+                    if (!isResending) {
+
+                        resendButton.disabled = false;
+
+                        resendButton.textContent =
+                            "Resend OTP";
+
+                        timerMessage.textContent =
+                            "You can request a new OTP.";
+                    }
+
+                    timerTrack.hidden = true;
+
+                    timerProgress.style.width = "0%";
+
+                    if (countdownInterval !== null) {
+
+                        clearInterval(countdownInterval);
+
+                        countdownInterval = null;
+                    }
+                }
+            }
+
+            updateCountdown();
+
+            if (initialSeconds > 0) {
+
+                countdownInterval =
+                    setInterval(updateCountdown, 250);
+            }
+
+            // ==========================================
+            // PREVENT MULTIPLE RESEND REQUESTS
+            // ==========================================
+
+            resendForm.addEventListener("submit", function (event) {
+
+                if (resendButton.disabled || isResending) {
+
+                    event.preventDefault();
+
+                    return;
+                }
+
+                isResending = true;
+
+                resendButton.disabled = true;
+
+                resendButton.textContent =
+                    "Sending OTP...";
+
+                timerMessage.textContent =
+                    "Please wait while we send your OTP.";
+
+            });
+
+            // ==========================================
+            // BROWSER BACK BUTTON CACHE PROTECTION
+            // ==========================================
+
+            window.addEventListener("pageshow", function (event) {
+
+                if (event.persisted) {
+
+                    window.location.replace(
+                        '@Url.Action("AdminVerifyOtp", "Account")'
+                    );
+                }
+
+            });
+
+        });
+
+    </script>
+}

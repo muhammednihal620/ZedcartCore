@@ -1,0 +1,594 @@
+﻿
+@model IEnumerable<ZedcartCore.Models.Category>
+
+@{
+    ViewData["Title"] = "Manage Categories";
+
+    int totalCategories = Model.Count();
+
+    int activeCategories =
+        Model.Count(c => c.IsActive);
+
+    int inactiveCategories =
+        Model.Count(c => !c.IsActive);
+}
+
+<style>
+
+    .category-heading {
+        color: #0b3d91;
+        font-weight: 700;
+    }
+
+    .category-card {
+        background: white;
+        border: 1px solid #e5e5e5;
+        border-radius: 12px;
+        padding: 25px;
+    }
+
+    .category-stat {
+        background: white;
+        border: 1px solid #e5e5e5;
+        border-radius: 10px;
+        padding: 20px;
+        text-align: center;
+        height: 100%;
+    }
+
+    .stat-number {
+        font-size: 30px;
+        font-weight: bold;
+        color: #0b3d91;
+    }
+
+    .category-image {
+        width: 70px;
+        height: 70px;
+        object-fit: contain;
+        border: 1px solid #eeeeee;
+        border-radius: 8px;
+    }
+
+    .category-no-image {
+        width: 70px;
+        height: 70px;
+        background: #f5f5f5;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+    }
+
+    .category-table th {
+        background: #0b3d91;
+        color: white;
+        white-space: nowrap;
+    }
+
+    .category-table td {
+        vertical-align: middle;
+    }
+
+    .add-category-btn {
+        background: #0b3d91;
+        color: white;
+        font-weight: 600;
+        padding: 10px 20px;
+    }
+
+    .add-category-btn:hover {
+        background: #082d6c;
+        color: white;
+    }
+
+    #imagePreview {
+        width: 120px;
+        height: 120px;
+        object-fit: contain;
+        border: 1px solid #dddddd;
+        border-radius: 8px;
+        display: none;
+    }
+
+</style>
+
+<div class="container mt-4 mb-5">
+
+    <div class="d-flex justify-content-between
+                align-items-center flex-wrap gap-3 mb-4">
+
+        <h2 class="category-heading mb-0">
+            📂 Manage Categories
+        </h2>
+
+        <a asp-controller="Admin"
+           asp-action="Index"
+           class="btn btn-outline-primary">
+
+            ← Admin Dashboard
+
+        </a>
+
+    </div>
+
+
+    <!-- Success Message -->
+
+    @if (TempData["SuccessMessage"] is string success)
+    {
+        <div class="alert alert-success
+                    alert-dismissible fade show">
+
+            @success
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+
+    <!-- Error Message -->
+
+    @if (TempData["ErrorMessage"] is string error)
+    {
+        <div class="alert alert-danger
+                    alert-dismissible fade show">
+
+            @error
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+
+    <!-- Category Statistics -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+
+            <div class="category-stat shadow-sm">
+
+                <div>Total Categories</div>
+
+                <div class="stat-number">
+                    @totalCategories
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="category-stat shadow-sm">
+
+                <div>Active Categories</div>
+
+                <div class="stat-number text-success">
+                    @activeCategories
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="category-stat shadow-sm">
+
+                <div>Inactive Categories</div>
+
+                <div class="stat-number text-secondary">
+                    @inactiveCategories
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Add Category -->
+
+    <div class="category-card shadow-sm mb-4">
+
+        <h4 class="category-heading mb-4">
+            Add New Category
+        </h4>
+
+        <form asp-controller="Categories"
+              asp-action="Create"
+              method="post"
+              enctype="multipart/form-data">
+
+            <div class="row g-3">
+
+                <!-- Category Name -->
+
+                <div class="col-md-6">
+
+                    <label class="form-label">
+                        Category Name
+                    </label>
+
+                    <input type="text"
+                           name="CategoryName"
+                           class="form-control"
+                           maxlength="100"
+                           placeholder="Enter category name"
+                           required />
+
+                </div>
+
+
+                <!-- Description -->
+
+                <div class="col-12">
+
+                    <label class="form-label">
+                        Description
+                    </label>
+
+                    <textarea name="Description"
+                              class="form-control"
+                              rows="3"
+                              maxlength="500"
+                              placeholder="Enter category description">
+                    </textarea>
+
+                </div>
+
+
+                <!-- Category Image -->
+
+                <div class="col-md-6">
+
+                    <label class="form-label">
+                        Category Image
+                    </label>
+
+                    <input type="file"
+                           name="imageFile"
+                           id="categoryImage"
+                           class="form-control"
+                           accept=".jpg,.jpeg,.png,.webp"
+                           onchange="previewImage(event)" />
+
+                    <small class="text-muted">
+                        JPG, JPEG, PNG, WEBP.
+                        Maximum 5 MB.
+                    </small>
+
+                    <div class="mt-3">
+
+                        <img id="imagePreview"
+                             alt="Category Preview" />
+
+                    </div>
+
+                </div>
+
+
+                <!-- Active Status -->
+
+                <div class="col-12">
+
+                    <div class="form-check">
+
+                        <input type="checkbox"
+                               name="IsActive"
+                               value="true"
+                               id="isActive"
+                               class="form-check-input"
+                               checked />
+
+                        <input type="hidden"
+                               name="IsActive"
+                               value="false" />
+
+                        <label for="isActive"
+                               class="form-check-label">
+
+                            Active Category
+
+                        </label>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Add Button -->
+
+                <div class="col-12">
+
+                    <button type="submit"
+                            class="btn add-category-btn">
+
+                        + Add Category
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- Existing Categories -->
+
+    <div class="category-card shadow-sm">
+
+        <h4 class="category-heading mb-4">
+            Existing Categories
+        </h4>
+
+        @if (!Model.Any())
+        {
+            <div class="alert alert-info">
+
+                No categories found.
+                Add your first category.
+
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+
+                <table class="table table-bordered
+                              table-hover category-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>ID</th>
+
+                            <th>Image</th>
+
+                            <th>Category Name</th>
+
+                            <th>Description</th>
+
+                            <th>Products</th>
+
+                            <th>Status</th>
+
+                            <th>Action</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var category in Model)
+                        {
+                            <tr>
+
+                                <td>
+                                    @category.CategoryId
+                                </td>
+
+
+                                <!-- Image -->
+
+                                <td>
+
+                                    @if (!string.IsNullOrEmpty(
+                                        category.ImageUrl))
+                                    {
+                                        <img src="@category.ImageUrl"
+                                             class="category-image"
+                                             alt="@category.CategoryName" />
+                                    }
+                                    else
+                                    {
+                                        <div class="category-no-image">
+                                            No Image
+                                        </div>
+                                    }
+
+                                </td>
+
+
+                                <!-- Category Name -->
+
+                                <td class="fw-bold">
+
+                                    @category.CategoryName
+
+                                </td>
+
+
+                                <!-- Description -->
+
+                                <td>
+
+                                    @category.Description
+
+                                </td>
+
+
+                                <!-- Product Count -->
+
+                                <td>
+
+                                    @category.Products.Count
+
+                                </td>
+
+
+                                <!-- Status -->
+
+                                <td>
+
+                                    @if (category.IsActive)
+                                    {
+                                        <span class="badge bg-success">
+                                            Active
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">
+                                            Inactive
+                                        </span>
+                                    }
+
+                                </td>
+
+
+                                <!-- Actions -->
+
+                                <td>
+
+                                    <div class="d-flex
+                                                gap-2 flex-wrap">
+
+                                        <!-- Edit -->
+
+                                        <a asp-controller="Categories"
+                                           asp-action="Edit"
+                                           asp-route-id="@category.CategoryId"
+                                           class="btn btn-sm
+                                                  btn-outline-primary">
+
+                                            Edit
+
+                                        </a>
+
+
+                                        <!-- Toggle Status -->
+
+                                        <form asp-controller="Categories"
+                                              asp-action="ToggleStatus"
+                                              asp-route-id="@category.CategoryId"
+                                              method="post">
+
+                                            <button type="submit"
+                                                    class="btn btn-sm
+                                                           btn-outline-warning">
+
+                                                @(category.IsActive
+                                                    ? "Deactivate"
+                                                    : "Activate")
+
+                                            </button>
+
+                                        </form>
+
+
+                                        <!-- Delete -->
+
+                                        @if (!category.Products.Any())
+                                        {
+                                            <form asp-controller="Categories"
+                                                  asp-action="Delete"
+                                                  asp-route-id="@category.CategoryId"
+                                                  method="post"
+                                                  onsubmit="return confirm('Are you sure you want to delete this category?');">
+
+                                                <button type="submit"
+                                                        class="btn btn-sm
+                                                               btn-outline-danger">
+
+                                                    Delete
+
+                                                </button>
+
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <button type="button"
+                                                    class="btn btn-sm
+                                                           btn-outline-secondary"
+                                                    title="Products are assigned to this category"
+                                                    disabled>
+
+                                                Delete
+
+                                            </button>
+                                        }
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <script>
+
+        function previewImage(event) {
+
+            const file = event.target.files[0];
+
+            const preview =
+                document.getElementById("imagePreview");
+
+            if (!file) {
+
+                preview.removeAttribute("src");
+
+                preview.style.display = "none";
+
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+
+                alert("Image must not exceed 5 MB.");
+
+                event.target.value = "";
+
+                preview.removeAttribute("src");
+
+                preview.style.display = "none";
+
+                return;
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = function (e) {
+
+                preview.src = e.target.result;
+
+                preview.style.display = "block";
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+    </script>
+}

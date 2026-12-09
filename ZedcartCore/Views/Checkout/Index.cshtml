@@ -1,0 +1,487 @@
+﻿@model ZedcartCore.Models.CheckoutViewModel
+
+@{
+    ViewData["Title"] = Model.IsBuyNow ? "Buy Now Checkout" : "Checkout";
+
+    var cartItems =
+        ViewBag.CartItems as IEnumerable<ZedcartCore.Models.CartItem>
+        ?? Enumerable.Empty<ZedcartCore.Models.CartItem>();
+
+    decimal totalAmount =
+        ViewBag.TotalAmount is decimal amount ? amount : 0m;
+}
+
+<style>
+
+    .checkout-heading {
+        color: #0b3d91;
+        font-weight: 700;
+    }
+
+    .checkout-card {
+        background: white;
+        border: 1px solid #e5e5e5;
+        border-radius: 12px;
+        padding: 25px;
+    }
+
+    .section-heading {
+        color: #0b3d91;
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 20px;
+    }
+
+    .checkout-image {
+        width: 65px;
+        height: 65px;
+        object-fit: contain;
+        border: 1px solid #eeeeee;
+        border-radius: 6px;
+    }
+
+    .checkout-no-image {
+        width: 65px;
+        height: 65px;
+        background: #f5f5f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        border-radius: 6px;
+    }
+
+    .payment-option {
+        border: 1px solid #dddddd;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 12px;
+    }
+
+    .place-order-btn {
+        background: #fb641b;
+        color: white;
+        font-weight: bold;
+        padding: 14px;
+        border: none;
+    }
+
+    .order-total {
+        font-size: 24px;
+        font-weight: bold;
+        color: #0b3d91;
+    }
+
+</style>
+
+<div class="container mt-4 mb-5">
+
+    <h2 class="checkout-heading mb-4">
+        @(Model.IsBuyNow ? "⚡ Buy Now Checkout" : "🛒 Checkout")
+    </h2>
+
+    <form asp-controller="Checkout"
+          asp-action="PlaceOrder"
+          method="post">
+
+        <!-- Checkout Type and Selected Product -->
+        <input type="hidden" asp-for="IsBuyNow" />
+        <input type="hidden" asp-for="ProductId" />
+        <input type="hidden" asp-for="Quantity" />
+
+        <div asp-validation-summary="All"
+             class="text-danger mb-3">
+        </div>
+
+        <div class="row g-4">
+
+            <!-- Delivery Address -->
+
+            <div class="col-lg-8">
+
+                <div class="checkout-card shadow-sm">
+
+                    <h4 class="section-heading">
+                        📍 Delivery Address
+                    </h4>
+
+                    <div class="row g-3">
+
+                        <!-- Full Name -->
+
+                        <div class="col-md-6">
+
+                            <label asp-for="FullName"
+                                   class="form-label">
+                            </label>
+
+                            <input asp-for="FullName"
+                                   class="form-control"
+                                   placeholder="Enter full name" />
+
+                            <span asp-validation-for="FullName"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <!-- Phone Number -->
+
+                        <div class="col-md-6">
+
+                            <label asp-for="PhoneNumber"
+                                   class="form-label">
+                            </label>
+
+                            <input asp-for="PhoneNumber"
+                                   class="form-control"
+                                   maxlength="10"
+                                   inputmode="numeric"
+                                   placeholder="Enter mobile number" />
+
+                            <span asp-validation-for="PhoneNumber"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <!-- House Name -->
+
+                        <div class="col-12">
+
+                            <label asp-for="HouseName"
+                                   class="form-label">
+                            </label>
+
+                            <input asp-for="HouseName"
+                                   class="form-control"
+                                   placeholder="House name or building number" />
+
+                            <span asp-validation-for="HouseName"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <!-- Street -->
+
+                        <div class="col-12">
+
+                            <label asp-for="Street"
+                                   class="form-label">
+                            </label>
+
+                            <input asp-for="Street"
+                                   class="form-control"
+                                   placeholder="Street or area" />
+
+                            <span asp-validation-for="Street"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <!-- Landmark -->
+
+                        <div class="col-12">
+
+                            <label class="form-label">
+                                Landmark (Optional)
+                            </label>
+
+                            <input asp-for="Landmark"
+                                   class="form-control"
+                                   placeholder="Nearby landmark" />
+
+                            <span asp-validation-for="Landmark"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <!-- City -->
+
+                        <div class="col-md-6">
+
+                            <label asp-for="City"
+                                   class="form-label">
+                            </label>
+
+                            <input asp-for="City"
+                                   class="form-control"
+                                   placeholder="Enter city" />
+
+                            <span asp-validation-for="City"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <!-- District -->
+
+                        <div class="col-md-6">
+
+                            <label asp-for="District"
+                                   class="form-label">
+                            </label>
+
+                            <input asp-for="District"
+                                   class="form-control"
+                                   placeholder="Enter district" />
+
+                            <span asp-validation-for="District"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <!-- State -->
+
+                        <div class="col-md-6">
+
+                            <label asp-for="State"
+                                   class="form-label">
+                            </label>
+
+                            <input asp-for="State"
+                                   class="form-control"
+                                   placeholder="Enter state" />
+
+                            <span asp-validation-for="State"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <!-- Pincode -->
+
+                        <div class="col-md-6">
+
+                            <label asp-for="Pincode"
+                                   class="form-label">
+                            </label>
+
+                            <input asp-for="Pincode"
+                                   class="form-control"
+                                   maxlength="6"
+                                   inputmode="numeric"
+                                   placeholder="Enter pincode" />
+
+                            <span asp-validation-for="Pincode"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Payment Method -->
+
+                <div class="checkout-card shadow-sm mt-4">
+
+                    <h4 class="section-heading">
+                        💳 Payment Method
+                    </h4>
+
+                    <div class="payment-option">
+
+                        <div class="form-check">
+
+                            <input asp-for="PaymentMethod"
+                                   type="radio"
+                                   value="COD"
+                                   id="paymentCOD"
+                                   class="form-check-input" />
+
+                            <label for="paymentCOD"
+                                   class="form-check-label fw-bold">
+
+                                Cash on Delivery (COD)
+
+                            </label>
+
+                        </div>
+
+                        <small class="text-muted">
+                            Pay when your order is delivered.
+                        </small>
+
+                    </div>
+
+                    <div class="payment-option">
+
+                        <div class="form-check">
+
+                            <input type="radio"
+                                   id="paymentOnline"
+                                   class="form-check-input"
+                                   disabled />
+
+                            <label for="paymentOnline"
+                                   class="form-check-label">
+
+                                Online Payment
+
+                            </label>
+
+                        </div>
+
+                        <small class="text-muted">
+                            Coming Soon
+                        </small>
+
+                    </div>
+
+                    <span asp-validation-for="PaymentMethod"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+                @if (Model.IsBuyNow)
+                {
+                    <a asp-controller="Shop"
+                       asp-action="Details"
+                       asp-route-id="@Model.ProductId"
+                       class="btn btn-outline-primary mt-4">
+                        ← Back to Product
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Cart"
+                       asp-action="Index"
+                       class="btn btn-outline-primary mt-4">
+                        ← Back to Cart
+                    </a>
+                }
+
+            </div>
+
+            <!-- Order Summary -->
+
+            <div class="col-lg-4">
+
+                <div class="checkout-card shadow-sm">
+
+                    <h4 class="section-heading">
+                        Order Summary
+                    </h4>
+
+                    @foreach (var item in cartItems)
+                    {
+                        <div class="d-flex align-items-center
+                                    gap-3 mb-3">
+
+                            @if (!string.IsNullOrEmpty(
+                                item.Product.ImageUrl))
+                            {
+                                <img src="@item.Product.ImageUrl"
+                                     class="checkout-image"
+                                     alt="@item.Product.ProductName" />
+                            }
+                            else
+                            {
+                                <div class="checkout-no-image">
+                                    No Image
+                                </div>
+                            }
+
+                            <div class="flex-grow-1">
+
+                                <div class="fw-bold">
+
+                                    @item.Product.ProductName
+
+                                </div>
+
+                                <small class="text-muted">
+
+                                    ₹@item.Product.Price.ToString("N2")
+                                    × @item.Quantity
+
+                                </small>
+
+                            </div>
+
+                            <div class="fw-bold">
+
+                                ₹@((item.Product.Price *
+                                    item.Quantity).ToString("N2"))
+
+                            </div>
+
+                        </div>
+
+                        <hr />
+                    }
+
+                    <div class="d-flex
+                                justify-content-between mb-3">
+
+                        <span>Total Items</span>
+
+                        <span>@cartItems.Sum(c => c.Quantity)</span>
+
+                    </div>
+
+                    <div class="d-flex
+                                justify-content-between mb-3">
+
+                        <span>Subtotal</span>
+
+                        <span>₹@totalAmount.ToString("N2")</span>
+
+                    </div>
+
+                    <div class="d-flex
+                                justify-content-between mb-3">
+
+                        <span>Delivery Charge</span>
+
+                        <span class="text-success fw-bold">
+                            FREE
+                        </span>
+
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex
+                                justify-content-between
+                                align-items-center mb-4">
+
+                        <span class="fw-bold">
+                            Total Amount
+                        </span>
+
+                        <span class="order-total">
+
+                            ₹@totalAmount.ToString("N2")
+
+                        </span>
+
+                    </div>
+
+                   <button type="submit"
+        class="btn place-order-btn w-100">
+
+    Place Order
+
+</button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

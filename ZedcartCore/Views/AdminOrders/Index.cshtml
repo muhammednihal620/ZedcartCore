@@ -1,0 +1,645 @@
+﻿
+@model IEnumerable<ZedcartCore.Models.Order>
+
+@{
+    ViewData["Title"] = "Manage Orders";
+
+    string selectedStatus =
+        ViewBag.Status as string ?? "All";
+
+    string[] statuses =
+    {
+        "All",
+        "Placed",
+        "Preparing",
+        "Shipped",
+        "Delivered",
+        "Cancelled"
+    };
+}
+
+<style>
+
+    .admin-orders-heading {
+        color: #0b3d91;
+        font-weight: 700;
+    }
+
+    .order-stat-card {
+        background: white;
+        border: 1px solid #e5e5e5;
+        border-radius: 10px;
+        padding: 20px;
+        height: 100%;
+    }
+
+    .stat-number {
+        font-size: 30px;
+        font-weight: bold;
+    }
+
+    .filter-card {
+        background: white;
+        border: 1px solid #e5e5e5;
+        border-radius: 10px;
+        padding: 20px;
+    }
+
+    .admin-order-table {
+        font-size: 14px;
+    }
+
+    .admin-order-table th {
+        background: #0b3d91;
+        color: white;
+        white-space: nowrap;
+        padding: 15px;
+    }
+
+    .admin-order-table td {
+        padding: 15px;
+        vertical-align: middle;
+    }
+
+    .status-select {
+        min-width: 130px;
+    }
+
+    .order-id {
+        color: #0b3d91;
+        font-weight: bold;
+    }
+
+</style>
+
+<div class="container-fluid mt-4 mb-5">
+
+    <div class="d-flex justify-content-between
+                align-items-center flex-wrap gap-2 mb-4">
+
+        <h2 class="admin-orders-heading">
+
+            📦 Manage Orders
+
+        </h2>
+
+        <a asp-controller="Admin"
+           asp-action="Index"
+           class="btn btn-outline-primary">
+
+            ← Admin Dashboard
+
+        </a>
+
+    </div>
+
+
+    <!-- Success Message -->
+
+    @if (TempData["SuccessMessage"] is string success)
+    {
+        <div class="alert alert-success" role="alert">
+
+            @success
+
+        </div>
+    }
+
+
+    <!-- Error Message -->
+
+    @if (TempData["ErrorMessage"] is string error)
+    {
+        <div class="alert alert-danger" role="alert">
+
+            @error
+
+        </div>
+    }
+
+
+    <!-- Order Statistics -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-md-4 col-xl-2">
+
+            <div class="order-stat-card shadow-sm">
+
+                <div class="text-muted">Total Orders</div>
+
+                <div class="stat-number text-primary">
+
+                    @ViewBag.TotalOrders
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-6 col-md-4 col-xl-2">
+
+            <div class="order-stat-card shadow-sm">
+
+                <div class="text-muted">Placed</div>
+
+                <div class="stat-number text-primary">
+
+                    @ViewBag.PlacedOrders
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-6 col-md-4 col-xl-2">
+
+            <div class="order-stat-card shadow-sm">
+
+                <div class="text-muted">Preparing</div>
+
+                <div class="stat-number text-warning">
+
+                    @ViewBag.PreparingOrders
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-6 col-md-4 col-xl-2">
+
+            <div class="order-stat-card shadow-sm">
+
+                <div class="text-muted">Shipped</div>
+
+                <div class="stat-number text-info">
+
+                    @ViewBag.ShippedOrders
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-6 col-md-4 col-xl-2">
+
+            <div class="order-stat-card shadow-sm">
+
+                <div class="text-muted">Delivered</div>
+
+                <div class="stat-number text-success">
+
+                    @ViewBag.DeliveredOrders
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-6 col-md-4 col-xl-2">
+
+            <div class="order-stat-card shadow-sm">
+
+                <div class="text-muted">Cancelled</div>
+
+                <div class="stat-number text-danger">
+
+                    @ViewBag.CancelledOrders
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Search and Filter -->
+
+    <div class="filter-card shadow-sm mb-4">
+
+        <form asp-controller="AdminOrders"
+              asp-action="Index"
+              method="get">
+
+            <div class="row g-3 align-items-end">
+
+                <div class="col-md-5">
+
+                    <label class="form-label fw-bold">
+
+                        Search Orders
+
+                    </label>
+
+                    <input type="text"
+                           name="search"
+                           value="@ViewBag.Search"
+                           class="form-control"
+                           placeholder="Order ID, Customer Name or Mobile" />
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <label class="form-label fw-bold">
+
+                        Order Status
+
+                    </label>
+
+                    <select name="status"
+                            class="form-select">
+
+                        @foreach (var status in statuses)
+                        {
+                            if (status == selectedStatus)
+                            {
+                                <option value="@status" selected>
+
+                                    @status
+
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="@status">
+
+                                    @status
+
+                                </option>
+                            }
+                        }
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="d-flex gap-2">
+
+                        <button type="submit"
+                                class="btn btn-primary">
+
+                            Search
+
+                        </button>
+
+                        <a asp-controller="AdminOrders"
+                           asp-action="Index"
+                           class="btn btn-outline-secondary">
+
+                            Reset
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- Orders Table -->
+
+    @if (!Model.Any())
+    {
+        <div class="card shadow-sm border-0
+                    text-center p-5">
+
+            <h2>📦</h2>
+
+            <h4>No Orders Found</h4>
+
+            <p class="text-muted">
+
+                No orders match your search.
+
+            </p>
+
+        </div>
+    }
+    else
+    {
+        <p class="text-muted">
+
+            Showing @Model.Count() order(s)
+
+        </p>
+
+        <div class="card shadow-sm border-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover
+                              admin-order-table mb-0">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Order ID</th>
+
+                            <th>Customer</th>
+
+                            <th>Order Date</th>
+
+                            <th>Items</th>
+
+                            <th>Total Amount</th>
+
+                            <th>Payment</th>
+
+                            <th>Order Status</th>
+
+                            <th>Update Status</th>
+
+                            <th>Action</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var order in Model)
+                        {
+                            var statusClass =
+                                order.OrderStatus switch
+                                {
+                                    "Placed" => "bg-primary",
+
+                                    "Preparing" =>
+                                        "bg-warning text-dark",
+
+                                    "Shipped" =>
+                                        "bg-info text-dark",
+
+                                    "Delivered" => "bg-success",
+
+                                    "Cancelled" => "bg-danger",
+
+                                    _ => "bg-secondary"
+                                };
+
+
+                            string? nextStatus =
+                                order.OrderStatus switch
+                                {
+                                    "Placed" => "Preparing",
+
+                                    "Preparing" => "Shipped",
+
+                                    "Shipped" => "Delivered",
+
+                                    _ => null
+                                };
+
+
+                            bool canMarkAsPaid =
+                                order.OrderStatus == "Delivered" &&
+                                order.PaymentMethod == "COD" &&
+                                order.PaymentStatus == "Pending";
+
+                            string paymentClass = order.PaymentStatus switch
+                            {
+                                "Paid" => "bg-success",
+                                "Pending" => "bg-warning text-dark",
+                                "Cancelled" => "bg-danger",
+                                _ => "bg-secondary"
+                            };
+
+                            <tr>
+
+                                <!-- Order ID -->
+
+                                <td class="order-id">
+
+                                    #@order.OrderId
+
+                                </td>
+
+
+                                <!-- Customer Details -->
+
+                                <td>
+
+                                    <div class="fw-bold">
+
+                                        @order.FullName
+
+                                    </div>
+
+                                    <small class="text-muted">
+
+                                        @order.PhoneNumber
+
+                                    </small>
+
+                                    <div class="small">
+
+                                        @order.City,
+                                        @order.State
+
+                                    </div>
+
+                                </td>
+
+
+                                <!-- Order Date -->
+
+                                <td>
+
+                                    @order.OrderDate.AddHours(5.5).ToString("dd MMM yyyy")
+
+                                    <div class="small text-muted">
+
+                                        @order.OrderDate.AddHours(5.5).ToString("hh:mm tt") IST
+
+                                    </div>
+
+                                </td>
+
+
+                                <!-- Total Quantity -->
+
+                                <td>
+
+                                    @order.OrderItems.Sum(i => i.Quantity)
+
+                                </td>
+
+
+                                <!-- Total Amount -->
+
+                                <td class="fw-bold">
+
+                                    ₹@order.TotalAmount.ToString("N2")
+
+                                </td>
+
+
+                                <!-- Payment Details -->
+
+                                <td>
+
+                                    <div>
+
+                                        @(order.PaymentMethod == "COD"
+                                            ? "Cash on Delivery"
+                                            : order.PaymentMethod)
+
+                                    </div>
+
+                                    <span class="badge @paymentClass">
+
+                                        @order.PaymentStatus
+
+                                    </span>
+
+                                </td>
+
+
+                                <!-- Current Order Status -->
+
+                                <td>
+
+                                    <span class="badge @statusClass p-2">
+
+                                        @order.OrderStatus
+
+                                    </span>
+
+                                </td>
+
+
+                                <!-- Update Order Status -->
+
+                                <td>
+
+                                    @if (nextStatus != null)
+                                    {
+                                        <form asp-controller="AdminOrders"
+                                              asp-action="UpdateStatus"
+                                              method="post"
+                                              onsubmit="return confirm('Are you sure you want to update this order status?');">
+
+                                            <input type="hidden"
+                                                   name="orderId"
+                                                   value="@order.OrderId" />
+
+                                            <select name="status"
+                                                    class="form-select
+                                                           form-select-sm
+                                                           status-select mb-2">
+
+                                                <option value="@nextStatus">
+
+                                                    @nextStatus
+
+                                                </option>
+
+                                            </select>
+
+                                            <button type="submit"
+                                                    class="btn btn-primary
+                                                           btn-sm w-100">
+
+                                                Update
+
+                                            </button>
+
+                                        </form>
+                                    }
+                                    else if (order.OrderStatus == "Delivered")
+                                    {
+                                        <span class="text-success fw-bold">
+
+                                            Completed
+
+                                        </span>
+                                    }
+                                    else if (order.OrderStatus == "Cancelled")
+                                    {
+                                        <span class="text-danger fw-bold">
+
+                                            Cancelled
+
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">
+
+                                            Not Available
+
+                                        </span>
+                                    }
+
+                                </td>
+
+
+                                <!-- Order Actions -->
+                                <td>
+                                    <div class="d-flex gap-2 flex-wrap">
+                                        <a asp-controller="AdminOrders"
+                                           asp-action="Details"
+                                           asp-route-id="@order.OrderId"
+                                           class="btn btn-sm btn-outline-primary">
+                                            View Details
+                                        </a>
+
+                                        @if (order.OrderStatus != "Cancelled")
+                                        {
+                                            <a asp-controller="AdminOrders"
+                                               asp-action="Invoice"
+                                               asp-route-id="@order.OrderId"
+                                               class="btn btn-sm btn-outline-success">
+                                                Download Invoice
+                                            </a>
+                                        }
+
+                                        @if (canMarkAsPaid)
+                                        {
+                                            <form asp-controller="AdminOrders"
+                                                  asp-action="MarkAsPaid"
+                                                  method="post"
+                                                  class="m-0"
+                                                  onsubmit="return confirm('Confirm that the full COD payment has been received for this order?');">
+                                                <input type="hidden"
+                                                       name="orderId"
+                                                       value="@order.OrderId" />
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-success">
+                                                    ✓ Mark as Paid
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    }
+
+</div>

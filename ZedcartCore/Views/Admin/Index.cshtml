@@ -1,0 +1,304 @@
+﻿
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container mt-4 mb-5">
+
+    <!-- ================================= -->
+    <!-- 1. DASHBOARD HEADER -->
+    <!-- ================================= -->
+
+    <div class="d-flex justify-content-between
+                align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+
+            <h2 style="color:#0b3d91;">
+                Admin Dashboard
+            </h2>
+
+            <p class="text-muted">
+                Welcome, @User.Identity?.Name
+            </p>
+
+        </div>
+
+        <form asp-controller="Account"
+              asp-action="Logout"
+              method="post">
+
+            <button type="submit"
+                    class="btn btn-danger">
+
+                Logout
+
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- 2. PRODUCT STATISTICS -->
+    <!-- ================================= -->
+
+    <h3 class="mb-3" style="color:#0b3d91;">
+
+        Product Statistics
+
+    </h3>
+
+    <div class="row g-3">
+
+        <!-- Total Products -->
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm border-0
+                        bg-primary text-white h-100">
+
+                <div class="card-body p-4">
+
+                    <h5>Total Products</h5>
+
+                    <h1>@ViewBag.TotalProducts</h1>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Total Stock -->
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm border-0
+                        bg-success text-white h-100">
+
+                <div class="card-body p-4">
+
+                    <h5>Total Stock</h5>
+
+                    <h1>@ViewBag.TotalStock</h1>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Out of Stock -->
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm border-0
+                        bg-danger text-white h-100">
+
+                <div class="card-body p-4">
+
+                    <h5>Out of Stock</h5>
+
+                    <h1>@ViewBag.OutOfStock</h1>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <hr class="my-4" />
+
+
+    <!-- ================================= -->
+    <!-- 3. CATEGORY STATISTICS -->
+    <!-- ================================= -->
+
+    <h3 class="mb-3" style="color:#0b3d91;">
+
+        Category Statistics
+
+    </h3>
+
+    <div class="row g-3">
+
+        <!-- Total Categories -->
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm border-0
+                        bg-primary text-white h-100">
+
+                <div class="card-body p-4">
+
+                    <h5>Total Categories</h5>
+
+                    <h1>@ViewBag.TotalCategories</h1>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Active Categories -->
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm border-0
+                        bg-success text-white h-100">
+
+                <div class="card-body p-4">
+
+                    <h5>Active Categories</h5>
+
+                    <h1>@ViewBag.ActiveCategories</h1>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Inactive Categories -->
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm border-0
+                        bg-danger text-white h-100">
+
+                <div class="card-body p-4">
+
+                    <h5>Inactive Categories</h5>
+
+                    <h1>@ViewBag.InactiveCategories</h1>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <hr class="my-4" />
+
+
+    <!-- ================================= -->
+    <!-- 4. QUICK ACTIONS -->
+    <!-- ================================= -->
+
+    <h3 class="mb-3" style="color:#0b3d91;">
+
+        Quick Actions
+
+    </h3>
+
+    <div class="row g-3">
+
+
+        <!-- Product Management -->
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm h-100">
+
+                <div class="card-body d-flex flex-column">
+
+                    <h5>Product Management</h5>
+
+                    <p class="text-muted">
+
+                        Add, edit and delete products.
+
+                    </p>
+
+                    <a asp-controller="Products"
+                       asp-action="Index"
+                       class="btn btn-primary mt-auto">
+
+                        Manage Products
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Category Management -->
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm h-100">
+
+                <div class="card-body d-flex flex-column">
+
+                    <h5>Category Management</h5>
+
+                    <p class="text-muted">
+
+                        Add, edit and manage product categories.
+
+                    </p>
+
+                    <a asp-controller="Categories"
+                       asp-action="Index"
+                       class="btn btn-primary mt-auto">
+
+                        Manage Categories
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Order Management -->
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm h-100">
+
+                <div class="card-body d-flex flex-column">
+
+                    <h5>Order Management</h5>
+
+                    <p class="text-muted">
+
+                        View and manage customer orders.
+
+                    </p>
+
+                    <a asp-controller="AdminOrders"
+                       asp-action="Index"
+                       class="btn btn-primary mt-auto">
+
+                        Manage Orders
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
